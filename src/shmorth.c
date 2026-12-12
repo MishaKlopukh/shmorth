@@ -60,7 +60,7 @@ void shm_comma(shm_ctx *c, cell v) {
 
 /* ---- Inner Interpreter ---- */
 
-static void exec_word(shm_ctx *c, word *w) {
+void shm_exec(shm_ctx *c, word *w) {
     c->cur = w;
     w->flags |= F_USED;
     if (c->trace) fprintf(c->out, "Trace: %s\n", w->name ? w->name : "(anon)");
@@ -68,6 +68,7 @@ static void exec_word(shm_ctx *c, word *w) {
     w->code(c);
     if (!c->err && c->walkback && c->wb_len > 0) c->wb_len--;
 }
+#define exec_word shm_exec
 
 static void p_docol(shm_ctx *c) {
     word **p = (word **)body(c->cur);

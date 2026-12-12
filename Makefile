@@ -1,6 +1,6 @@
 CC      ?= cc
 CFLAGS  ?= -std=c11 -Wall -Wextra -O2 -Isrc
-LDFLAGS ?= -lm
+LDFLAGS ?= -lm -lpthread
 
 BUILD    = build
 CORE_SRC = src/shmorth.c src/shmain.c

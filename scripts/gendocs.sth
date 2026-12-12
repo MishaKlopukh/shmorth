@@ -68,6 +68,9 @@ VARIABLE _cnt
     ALSO ARRAY          LATEST COUNT-VOC +
     ALSO SYSTEM         LATEST COUNT-VOC +
     ALSO DEBUG          LATEST COUNT-VOC +
+    ALSO BLOCK          LATEST COUNT-VOC +
+    ALSO THREADS        LATEST COUNT-VOC +
+    ALSO ASYNC          LATEST COUNT-VOC +
     _cnt !
 
     S" # Shmorth Word Reference" _fp @ FPUTS 10 _fp @ FPUTC DROP
@@ -85,7 +88,10 @@ VARIABLE _cnt
     ALSO STRING S" `STRING`"       DUMP-VOC
     ALSO ARRAY  S" `ARRAY`"        DUMP-VOC
     ALSO SYSTEM S" `SYSTEM`"       DUMP-VOC
-    ALSO DEBUG  S" `DEBUG`"        DUMP-VOC
+    ALSO DEBUG   S" `DEBUG`"        DUMP-VOC
+    ALSO BLOCK   S" `BLOCK`"        DUMP-VOC
+    ALSO THREADS S" `THREADS`"      DUMP-VOC
+    ALSO ASYNC   S" `ASYNC`"        DUMP-VOC
 
     _fp @ FCLOSE
     ." Generated docs/words.md (" _cnt @ . ." words)" CR ;

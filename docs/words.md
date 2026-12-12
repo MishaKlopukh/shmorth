@@ -2,13 +2,16 @@
 
 Generated automatically from the live dictionary by `scripts/gendocs.sth`.
 
-Total words documented: **231**.
+Total words documented: **252**.
 
 ## Core (`FORTH`)
 
 | Word | Stack Effect & Description | Flags |
 | --- | --- | --- |
 | `DOCGEN` | (no documentation) |  |
+| `ASYNC` | (no documentation) |  |
+| `THREADS` | (no documentation) |  |
+| `BLOCK` | (no documentation) |  |
 | `DEBUG` | (no documentation) |  |
 | `SYSTEM` | (no documentation) |  |
 | `ARRAY` | (no documentation) |  |
@@ -274,3 +277,36 @@ Total words documented: **231**.
 | `MEMSTAT` | ( -- ) Print stack, return stack, and heap usage |  |
 | `WORDSUNUSED` | ( -- ) List words that have not been executed |  |
 | `WORDSUSED` | ( -- ) List words that have been executed |  |
+
+## `BLOCK`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `BLK!` | ( val blk idx -- ) Bounds-checked cell store |  |
+| `BLK@` | ( blk idx -- val ) Bounds-checked cell fetch |  |
+| `BLK-COPY` | ( src-blk -- dst-blk ) Duplicate a heap block |  |
+| `BLK-RESIZE` | ( blk bytes -- blk' ) Resize a heap block |  |
+| `BLK-DATA` | ( blk -- addr ) Data pointer of heap block |  |
+| `BLK-LEN` | ( blk -- bytes ) Byte length of heap block |  |
+| `BLK-FREE` | ( blk -- ) Free a heap block |  |
+| `BLK-NEW` | ( bytes -- blk ) Allocate a zeroed heap block |  |
+
+## `THREADS`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `UNLOCK` | ( mtx -- ) Unlock mutex |  |
+| `LOCK` | ( mtx -- ) Lock mutex |  |
+| `MUTEX-FREE` | ( mtx -- ) Destroy and free a mutex |  |
+| `MUTEX-NEW` | ( -- mtx ) Create a new mutex |  |
+| `DETACH` | ( thr -- ) Detach thread |  |
+| `JOIN` | ( thr -- res ) Wait for thread and return top of its stack |  |
+| `SPAWN` | ( xt -- thr ) Dispatch word xt on a new thread |  |
+
+## `ASYNC`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `AWAIT` | ( fut -- res ) Wait for future, return result, and free future |  |
+| `POLL` | ( fut -- flag ) Non-blocking check if future is complete |  |
+| `ASYNC` | ( xt -- fut ) Run word xt asynchronously, returning a future |  |

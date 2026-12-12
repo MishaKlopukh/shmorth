@@ -115,6 +115,7 @@ vocab      *shm_vocab(shm_ctx *c, const char *name);
 void        shm_reg(shm_ctx *c, vocab *v, const word *tbl);
 void        shm_reg_range(shm_ctx *c, vocab *v, const word *start, const word *end);
 word       *shm_find(shm_ctx *c, const char *name);
+void        shm_exec(shm_ctx *c, word *w);
 void        shm_comma(shm_ctx *c, cell v);
 const char *shm_scan(shm_ctx *c, char delim);
 int         shm_next_tok(shm_ctx *c);
