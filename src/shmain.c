@@ -33,6 +33,7 @@ int main(int argc, char **argv) {
     SHM_SEC_BOUNDS(shm_block, block_start, block_end);
     SHM_SEC_BOUNDS(shm_threads, threads_start, threads_end);
     SHM_SEC_BOUNDS(shm_async, async_start, async_end);
+    SHM_SEC_BOUNDS(shm_decomp, decomp_start, decomp_end);
 
     shm_reg_range(c, shm_vocab(c, "CONIO"), conio_start, conio_end);
     shm_reg_range(c, shm_vocab(c, "FILEIO"), fileio_start, fileio_end);
@@ -44,6 +45,7 @@ int main(int argc, char **argv) {
     shm_reg_range(c, shm_vocab(c, "BLOCK"), block_start, block_end);
     shm_reg_range(c, shm_vocab(c, "THREADS"), threads_start, threads_end);
     shm_reg_range(c, shm_vocab(c, "ASYNC"), async_start, async_end);
+    shm_reg_range(c, shm_vocab(c, "DECOMP"), decomp_start, decomp_end);
 
     /* Include CONIO and FILEIO in the default search order */
     shm_eval(c, "ALSO CONIO ALSO FILEIO");

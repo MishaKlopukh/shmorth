@@ -5,6 +5,7 @@ INCLUDE tests/string.sth
 INCLUDE tests/array.sth
 INCLUDE tests/system.sth
 INCLUDE tests/concurrency.sth
+INCLUDE tests/decomp.sth
 
 ." Passed: " _pass @ . ." Failed: " _fail @ . CR
 _fail @ 0> IF 1 BYE THEN

@@ -1,0 +1,8 @@
+\ Decompiler module tests
+
+: _DEC_TEST ( n -- n+1 ) 1 + ; DOC" Add one"
+
+ALSO DECOMP
+' _DEC_TEST XT-SEE
+SEE _DEC_TEST
+PREVIOUS
