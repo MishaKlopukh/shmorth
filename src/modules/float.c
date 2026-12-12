@@ -43,19 +43,19 @@ PRIM("F=", p_feq, "( a b -- flag ) Float equal", 0) {
     NEED(2);
     real b = FPOP();
     real a = FPOP();
-    PUSH(a == b ? -1 : 0);
+    PUSH(a == BOOL(b));
 }
 PRIM("F<", p_flt, "( a b -- flag ) Float less than", 0) {
     NEED(2);
     real b = FPOP();
     real a = FPOP();
-    PUSH(a < b ? -1 : 0);
+    PUSH(a < BOOL(b));
 }
 PRIM("F>", p_fgt, "( a b -- flag ) Float greater", 0) {
     NEED(2);
     real b = FPOP();
     real a = FPOP();
-    PUSH(a > b ? -1 : 0);
+    PUSH(BOOL(a > b));
 }
 
 PRIM("S>F", p_stof, "( n -- r ) Int to float", 0) {
@@ -121,19 +121,19 @@ PRIM("F<=", p_fle, "( a b -- flag ) Float less or equal", 0) {
     NEED(2);
     real b = FPOP();
     real a = FPOP();
-    PUSH(a <= b ? -1 : 0);
+    PUSH(a <= BOOL(b));
 }
 PRIM("F>=", p_fge, "( a b -- flag ) Float greater or equal", 0) {
     NEED(2);
     real b = FPOP();
     real a = FPOP();
-    PUSH(a >= b ? -1 : 0);
+    PUSH(a >= BOOL(b));
 }
 PRIM("F<>", p_fneq, "( a b -- flag ) Float not equal", 0) {
     NEED(2);
     real b = FPOP();
     real a = FPOP();
-    PUSH(a != b ? -1 : 0);
+    PUSH(a != BOOL(b));
 }
 PRIM("FMIN", p_fmin, "( a b -- min ) Float minimum", 0) {
     NEED(2);

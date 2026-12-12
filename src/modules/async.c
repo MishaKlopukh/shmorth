@@ -27,7 +27,10 @@ PRIM("ASYNC", p_async, "( xt -- fut ) Run word xt asynchronously, returning a fu
     NEED(1);
     word    *xt = (word *)POP();
     shm_fut *f  = calloc(1, sizeof(shm_fut));
-    if (!f) { PUSH(0); return; }
+    if (!f) {
+        PUSH(0);
+        return;
+    }
     pthread_mutex_init(&f->mtx, NULL);
     f->child = shm_new(&c->cfg);
     if (f->child) f->child->out = c->out;
@@ -45,17 +48,23 @@ PRIM("ASYNC", p_async, "( xt -- fut ) Run word xt asynchronously, returning a fu
 PRIM("POLL", p_poll, "( fut -- flag ) Non-blocking check if future is complete", 0) {
     NEED(1);
     shm_fut *f = (shm_fut *)POP();
-    if (!f) { PUSH(-1); return; }
+    if (!f) {
+        PUSH(-1);
+        return;
+    }
     pthread_mutex_lock(&f->mtx);
     int d = f->done;
     pthread_mutex_unlock(&f->mtx);
-    PUSH(d ? -1 : 0);
+    PUSH(BOOL(d));
 }
 
 PRIM("AWAIT", p_await, "( fut -- res ) Wait for future, return result, and free future", 0) {
     NEED(1);
     shm_fut *f = (shm_fut *)POP();
-    if (!f) { PUSH(0); return; }
+    if (!f) {
+        PUSH(0);
+        return;
+    }
     pthread_join(f->tid, NULL);
     cell r = f->res;
     shm_free(f->child);

@@ -47,7 +47,7 @@ PRIM("FGETS", p_fgets, "( buf max fp -- flag ) Read line from file", 0) {
     FILE *fp  = (FILE *)POP();
     int   max = (int)POP();
     char *buf = (char *)POP();
-    PUSH((fp && fgets(buf, max, fp)) ? -1 : 0);
+    PUSH(BOOL(fp && fgets(buf, max, fp)));
 }
 
 PRIM("FPUTS", p_fputs, "( cstr fp -- ) Write C string to file", 0) {

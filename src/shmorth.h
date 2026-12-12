@@ -5,9 +5,17 @@
 #include <stdint.h>
 #include <stdio.h>
 
-typedef int64_t        cell;
-typedef uint64_t       ucell;
-typedef double         real;
+typedef int64_t  cell;
+typedef uint64_t ucell;
+typedef double   real;
+
+#ifndef TRUE
+#define TRUE (-1)
+#endif
+#ifndef FALSE
+#define FALSE 0
+#endif
+#define BOOL(x) ((x) ? TRUE : FALSE)
 
 typedef struct shm_ctx shm_ctx;
 typedef struct word    word;
@@ -146,7 +154,8 @@ int         shm_next_tok(shm_ctx *c);
 #define _SHM_CAT(a, b) _SHM_CAT2(a, b)
 
 #define WORD(name, fn, doc, flags)                                                                 \
-static const word _SHM_CAT(_w_, __LINE__) SHM_SEC(SECTION) = {NULL, (name), (doc), (fn), (flags)}
+    static const word _SHM_CAT(_w_, __LINE__)                                                      \
+        SHM_SEC(SECTION) = {NULL, (name), (doc), (fn), (flags)}
 
 #define PRIM(name, fn, doc, flags)                                                                 \
     static void fn(shm_ctx *c);                                                                    \

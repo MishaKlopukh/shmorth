@@ -369,11 +369,11 @@ PRIM("SHIFT", p_shift, "( a n -- a<<n|a>>-n ) Signed shift", 0) {
 }
 PRIM("0<>", p_zneq, "( a -- flag ) Not equal to zero", 0) {
     NEED(1);
-    TOP() = (TOP() != 0) ? -1 : 0;
+    TOP() = BOOL(TOP() != 0);
 }
 PRIM("NOT", p_not, "( a -- !a ) Logical NOT", 0) {
     NEED(1);
-    TOP() = (TOP() == 0) ? -1 : 0;
+    TOP() = BOOL(TOP() == 0);
 }
 
 PRIM("NEGATE", p_neg, "( a -- -a ) Negate", 0) {
@@ -428,44 +428,44 @@ PRIM("RSHIFT", p_rsh, "( a n -- a>>n ) Right shift", 0) {
 PRIM("=", p_eq, "( a b -- flag ) Equal", 0) {
     NEED(2);
     cell b = POP();
-    TOP()  = (TOP() == b) ? -1 : 0;
+    TOP()  = BOOL(TOP() == b);
 }
 PRIM("<>", p_neq, "( a b -- flag ) Not equal", 0) {
     NEED(2);
     cell b = POP();
-    TOP()  = (TOP() != b) ? -1 : 0;
+    TOP()  = BOOL(TOP() != b);
 }
 PRIM("<", p_lt, "( a b -- flag ) Less than", 0) {
     NEED(2);
     cell b = POP();
-    TOP()  = (TOP() < b) ? -1 : 0;
+    TOP()  = BOOL(TOP() < b);
 }
 PRIM(">", p_gt, "( a b -- flag ) Greater than", 0) {
     NEED(2);
     cell b = POP();
-    TOP()  = (TOP() > b) ? -1 : 0;
+    TOP()  = BOOL((TOP() > b));
 }
 PRIM("<=", p_le, "( a b -- flag ) Less or equal", 0) {
     NEED(2);
     cell b = POP();
-    TOP()  = (TOP() <= b) ? -1 : 0;
+    TOP()  = BOOL(TOP() <= b);
 }
 PRIM(">=", p_ge, "( a b -- flag ) Greater or equal", 0) {
     NEED(2);
     cell b = POP();
-    TOP()  = (TOP() >= b) ? -1 : 0;
+    TOP()  = BOOL(TOP() >= b);
 }
 PRIM("0=", p_zeq, "( a -- flag ) Equal to zero", 0) {
     NEED(1);
-    TOP() = (TOP() == 0) ? -1 : 0;
+    TOP() = BOOL(TOP() == 0);
 }
 PRIM("0<", p_zlt, "( a -- flag ) Less than zero", 0) {
     NEED(1);
-    TOP() = (TOP() < 0) ? -1 : 0;
+    TOP() = BOOL(TOP() < 0);
 }
 PRIM("0>", p_zgt, "( a -- flag ) Greater than zero", 0) {
     NEED(1);
-    TOP() = (TOP() > 0) ? -1 : 0;
+    TOP() = BOOL((TOP() > 0));
 }
 
 /* Memory */

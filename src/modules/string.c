@@ -72,7 +72,7 @@ PRIM("STR>NUM", p_str2num, "( cstr -- n flag ) Parse integer from string", 0) {
     char       *end = NULL;
     long long   v   = strtoll(s, &end, (int)c->base);
     PUSH((cell)v);
-    PUSH((*s && *end == '\0') ? -1 : 0);
+    PUSH(BOOL(*s && *end == '\0'));
 }
 
 PRIM("SUBSTR", p_substr, "( src start len dst -- dst ) Extract substring", 0) {
@@ -123,7 +123,7 @@ PRIM("STRREAL", p_strreal, "( cstr -- r flag ) Parse float from string", 0) {
     char       *end = NULL;
     real        v   = strtod(s, &end);
     FPUSH(v);
-    PUSH((*s && *end == '\0') ? -1 : 0);
+    PUSH(BOOL(*s && *end == '\0'));
 }
 
 WORD("S!", p_strcpy, "( dst src -- dst ) Alias for STRCPY", 0);
