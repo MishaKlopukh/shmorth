@@ -86,7 +86,11 @@ struct shm_ctx {
     word      **ip;
     word       *cur;
     cell        base;
-    int         state; /* 0 = interpret, 1 = compile */
+    int         state;    /* 0 = interpret, 1 = compile */
+    int         trace;    /* Trace execution */
+    int         walkback; /* Print walkback on error */
+    word       *wb[64];   /* Walkback trace buffer */
+    int         wb_len;
     int         err;
     int         err_line;
     int         comment;

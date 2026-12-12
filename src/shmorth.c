@@ -62,7 +62,11 @@ void shm_comma(shm_ctx *c, cell v) {
 
 static void exec_word(shm_ctx *c, word *w) {
     c->cur = w;
+    w->flags |= F_USED;
+    if (c->trace) fprintf(c->out, "Trace: %s\n", w->name ? w->name : "(anon)");
+    if (c->walkback && c->wb_len < 64) c->wb[c->wb_len++] = w;
     w->code(c);
+    if (!c->err && c->walkback && c->wb_len > 0) c->wb_len--;
 }
 
 static void p_docol(shm_ctx *c) {
@@ -1004,6 +1008,16 @@ PRIM("WORDS", p_words, "( -- ) List words in search order", 0) {
     }
 }
 
+PRIM("TRACE", p_trace, "( flag -- ) Enable/disable execution trace", 0) {
+    NEED(1);
+    c->trace = (int)POP();
+}
+
+PRIM("WALKBACK", p_walkback, "( flag -- ) Enable/disable error walkback", 0) {
+    NEED(1);
+    c->walkback = (int)POP();
+}
+
 /* System */
 PRIM("BASE", p_base, "( -- addr ) Number base variable", 0) { PUSH((cell)&c->base); }
 PRIM("HEX", p_hex, "( -- ) Set base to 16", 0) { c->base = 16; }
@@ -1120,6 +1134,7 @@ int shm_eval(shm_ctx *c, const char *src) {
     const char *prev_in = c->in;
     c->in               = src;
     c->err              = OK;
+    c->wb_len           = 0;
 
     static word w_lit   = {NULL, "(LIT)", NULL, p_lit, 0};
 
@@ -1149,6 +1164,14 @@ int shm_eval(shm_ctx *c, const char *src) {
                 c->err = ERR_UNDEF;
             }
         }
+    }
+
+    if (c->err && c->walkback && c->wb_len > 0) {
+        fprintf(stderr, "Walkback:\n");
+        for (int i = c->wb_len - 1; i >= 0; i--) {
+            fprintf(stderr, "  %s\n", c->wb[i]->name ? c->wb[i]->name : "(anon)");
+        }
+        c->wb_len = 0;
     }
 
     c->in = prev_in;
