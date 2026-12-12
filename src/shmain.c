@@ -34,6 +34,12 @@ int main(int argc, char **argv) {
     SHM_SEC_BOUNDS(shm_threads, threads_start, threads_end);
     SHM_SEC_BOUNDS(shm_async, async_start, async_end);
     SHM_SEC_BOUNDS(shm_decomp, decomp_start, decomp_end);
+    SHM_SEC_BOUNDS(shm_time, time_start, time_end);
+    SHM_SEC_BOUNDS(shm_rand, rand_start, rand_end);
+    SHM_SEC_BOUNDS(shm_regex, regex_start, regex_end);
+    SHM_SEC_BOUNDS(shm_net, net_start, net_end);
+    SHM_SEC_BOUNDS(shm_dl, dl_start, dl_end);
+    SHM_SEC_BOUNDS(shm_json, json_start, json_end);
 
     shm_reg_range(c, shm_vocab(c, "CONIO"), conio_start, conio_end);
     shm_reg_range(c, shm_vocab(c, "FILEIO"), fileio_start, fileio_end);
@@ -46,6 +52,12 @@ int main(int argc, char **argv) {
     shm_reg_range(c, shm_vocab(c, "THREADS"), threads_start, threads_end);
     shm_reg_range(c, shm_vocab(c, "ASYNC"), async_start, async_end);
     shm_reg_range(c, shm_vocab(c, "DECOMP"), decomp_start, decomp_end);
+    shm_reg_range(c, shm_vocab(c, "TIMER"), time_start, time_end);
+    shm_reg_range(c, shm_vocab(c, "RAND"), rand_start, rand_end);
+    shm_reg_range(c, shm_vocab(c, "REGEX"), regex_start, regex_end);
+    shm_reg_range(c, shm_vocab(c, "NET"), net_start, net_end);
+    shm_reg_range(c, shm_vocab(c, "DL"), dl_start, dl_end);
+    shm_reg_range(c, shm_vocab(c, "JSON"), json_start, json_end);
 
     /* Include CONIO and FILEIO in the default search order */
     shm_eval(c, "ALSO CONIO ALSO FILEIO");
