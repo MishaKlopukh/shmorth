@@ -1,0 +1,10 @@
+VARIABLE _pass 0 _pass !
+VARIABLE _fail 0 _fail !
+
+: ASSERT ( actual expected -- )
+    = IF
+        1 _pass +!
+    ELSE
+        ." FAIL" CR
+        1 _fail +!
+    THEN ;

@@ -1,0 +1,4 @@
+\ String module tests
+S" hello" STRLEN 5 ASSERT
+S" abc" S" abc" STRCMP 0 ASSERT
+S" 42" STR>NUM -1 ASSERT 42 ASSERT
