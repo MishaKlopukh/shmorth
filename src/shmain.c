@@ -40,6 +40,7 @@ int main(int argc, char **argv) {
     SHM_SEC_BOUNDS(shm_net, net_start, net_end);
     SHM_SEC_BOUNDS(shm_dl, dl_start, dl_end);
     SHM_SEC_BOUNDS(shm_json, json_start, json_end);
+    SHM_SEC_BOUNDS(shm_http, http_start, http_end);
 
     shm_reg_range(c, shm_vocab(c, "CONIO"), conio_start, conio_end);
     shm_reg_range(c, shm_vocab(c, "FILEIO"), fileio_start, fileio_end);
@@ -58,6 +59,7 @@ int main(int argc, char **argv) {
     shm_reg_range(c, shm_vocab(c, "NET"), net_start, net_end);
     shm_reg_range(c, shm_vocab(c, "DL"), dl_start, dl_end);
     shm_reg_range(c, shm_vocab(c, "JSON"), json_start, json_end);
+    shm_reg_range(c, shm_vocab(c, "HTTP"), http_start, http_end);
 
     /* Include CONIO and FILEIO in the default search order */
     shm_eval(c, "ALSO CONIO ALSO FILEIO");

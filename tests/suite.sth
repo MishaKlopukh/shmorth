@@ -6,7 +6,11 @@ INCLUDE tests/array.sth
 INCLUDE tests/system.sth
 INCLUDE tests/concurrency.sth
 INCLUDE tests/decomp.sth
-INCLUDE tests/extra.sth
+INCLUDE tests/timer.sth
+INCLUDE tests/rand.sth
+INCLUDE tests/regex.sth
+INCLUDE tests/json.sth
+INCLUDE tests/http.sth
 
 ." Passed: " _pass @ . ." Failed: " _fail @ . CR
 _fail @ 0> IF 1 BYE THEN
