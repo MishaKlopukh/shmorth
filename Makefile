@@ -1,0 +1,28 @@
+CC      ?= cc
+CFLAGS  ?= -std=c11 -Wall -Wextra -O2 -Isrc
+LDFLAGS ?= -lm
+
+BUILD    = build
+CORE_SRC = src/shmorth.c src/shmain.c
+MOD_SRC  = $(wildcard src/modules/*.c)
+SRC      = $(CORE_SRC) $(MOD_SRC)
+OBJ      = $(patsubst src/%.c,$(BUILD)/%.o,$(SRC))
+BIN      = $(BUILD)/shmorth
+
+.PHONY: all clean test
+
+all: $(BIN)
+
+$(BIN): $(OBJ)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
+
+$(BUILD)/%.o: src/%.c src/shmorth.h
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+clean:
+	rm -rf $(BUILD)
+
+test: $(BIN)
+	./$(BIN) tests/suite.sth
