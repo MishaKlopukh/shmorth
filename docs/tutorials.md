@@ -175,3 +175,69 @@ cc -std=c11 -Isrc embed.c src/shmorth.c -lm -o embed
 ```
 
 Because `src/shmorth.c` has no OS-specific dependencies, you can embed just the core VM by itself, or selectively link only the modules your host application needs.
+
+## Tutorial 7: Running Words on Threads (`THREADS`)
+
+Each spawned thread runs a word `xt` on its own isolated `shm_ctx` stacks and returns the top of its stack on `JOIN`:
+
+```forth
+: SUM-100 ( -- sum )
+    0 101 1 DO I + LOOP ;
+
+ALSO THREADS
+' SUM-100 SPAWN CONSTANT t1
+' SUM-100 SPAWN CONSTANT t2
+
+t1 JOIN . CR    \ prints 5050
+t2 JOIN . CR    \ prints 5050
+PREVIOUS
+```
+
+When multiple threads share a mutable variable or heap block, protect access with a mutex:
+
+```forth
+VARIABLE shared 0 shared !
+
+ALSO THREADS
+MUTEX-NEW CONSTANT mtx
+
+: INC-SHARED ( -- )
+    mtx LOCK
+    1 shared +!
+    mtx UNLOCK ;
+
+' INC-SHARED SPAWN
+' INC-SHARED SPAWN
+JOIN DROP
+JOIN DROP
+
+shared @ . CR   \ prints 2
+mtx MUTEX-FREE
+PREVIOUS
+```
+
+## Tutorial 8: Futures with `ASYNC`/`AWAIT` and Heap Blocks (`BLOCK`)
+
+Use `ASYNC` to dispatch work without blocking, `POLL` to check completion, and `AWAIT` to collect the result:
+
+```forth
+: COMPUTE ( -- n ) 6 7 * ;
+
+ALSO ASYNC
+' COMPUTE ASYNC CONSTANT fut
+fut POLL . CR   \ prints 0 (running) or -1 (done)
+fut AWAIT . CR  \ prints 42 and frees fut
+PREVIOUS
+```
+
+Combine `BLOCK` for bounds-checked heap memory:
+
+```forth
+ALSO BLOCK
+24 BLK-NEW CONSTANT buf      \ 3 cells (24 bytes)
+100 buf 0 BLK!
+200 buf 1 BLK!
+buf 0 BLK@ buf 1 BLK@ + . CR \ prints 300
+buf BLK-FREE
+PREVIOUS
+```
