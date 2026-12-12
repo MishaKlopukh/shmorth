@@ -2,13 +2,21 @@
 
 Generated automatically from the live dictionary by `scripts/gendocs.sth`.
 
-Total words documented: **252**.
+Total words documented: **288**.
 
 ## Core (`FORTH`)
 
 | Word | Stack Effect & Description | Flags |
 | --- | --- | --- |
 | `DOCGEN` | (no documentation) |  |
+| `HTTP` | (no documentation) |  |
+| `JSON` | (no documentation) |  |
+| `DL` | (no documentation) |  |
+| `NET` | (no documentation) |  |
+| `REGEX` | (no documentation) |  |
+| `RAND` | (no documentation) |  |
+| `TIMER` | (no documentation) |  |
+| `DECOMP` | (no documentation) |  |
 | `ASYNC` | (no documentation) |  |
 | `THREADS` | (no documentation) |  |
 | `BLOCK` | (no documentation) |  |
@@ -310,3 +318,71 @@ Total words documented: **252**.
 | `AWAIT` | ( fut -- res ) Wait for future, return result, and free future |  |
 | `POLL` | ( fut -- flag ) Non-blocking check if future is complete |  |
 | `ASYNC` | ( xt -- fut ) Run word xt asynchronously, returning a future |  |
+
+## `DECOMP`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `SEE` | ( -- ) Decompile next word |  |
+| `XT-SEE` | ( xt -- ) Decompile word by execution token |  |
+
+## `TIMER`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `USLEEP` | ( us -- ) Sleep for us microseconds |  |
+| `MS` | ( ms -- ) Sleep for ms milliseconds |  |
+| `NOW-NS` | ( -- ns ) Monotonic clock in nanoseconds |  |
+
+## `RAND`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `FRAND` | ( -- r ) Random float in [0.0, 1.0) |  |
+| `RAND-RANGE` | ( lo hi -- n ) Random integer in [lo, hi) |  |
+| `RAND` | ( -- n ) Random integer |  |
+| `SRAND` | ( seed -- ) Seed PRNG |  |
+
+## `REGEX`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `RE-FREE` | ( re -- ) Free compiled regex |  |
+| `RE-MATCH` | ( str re -- flag ) Match string against compiled regex |  |
+| `RE-COMP` | ( pattern -- re\|0 ) Compile POSIX extended regex |  |
+
+## `NET`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `SOCK-RECV` | ( buf max fd -- n ) Receive bytes from socket |  |
+| `SOCK-SEND` | ( buf len fd -- sent ) Send bytes on socket |  |
+| `SOCK-ACCEPT` | ( fd -- client-fd\|-1 ) Accept incoming connection |  |
+| `SOCK-LISTEN` | ( port fd -- rc ) Bind and listen on port |  |
+| `SOCK-CONNECT` | ( ip port fd -- rc ) Connect TCP socket |  |
+| `SOCK-CLOSE` | ( fd -- ) Close a socket |  |
+| `SOCK-TCP` | ( -- fd\|-1 ) Create a TCP socket |  |
+
+## `DL`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `CCALL2` | ( a b fn -- ret ) Call 2-arg C function returning cell |  |
+| `CCALL1` | ( a fn -- ret ) Call 1-arg C function returning cell |  |
+| `CCALL0` | ( fn -- ret ) Call 0-arg C function returning cell |  |
+| `DLCLOSE` | ( handle -- rc ) Close shared library |  |
+| `DLSYM` | ( handle name -- sym\|0 ) Look up symbol in shared library |  |
+| `DLOPEN` | ( path -- handle\|0 ) Open shared library |  |
+
+## `JSON`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `JSON-GET` | ( json key buf max -- flag ) Extract string/number value for key |  |
+
+## `HTTP`
+
+| Word | Stack Effect & Description | Flags |
+| --- | --- | --- |
+| `HTTP-POST` | ( host port path body buf max -- n ) HTTP/1.0 POST request |  |
+| `HTTP-GET` | ( host port path buf max -- n ) HTTP/1.0 GET request |  |

@@ -71,6 +71,14 @@ VARIABLE _cnt
     ALSO BLOCK          LATEST COUNT-VOC +
     ALSO THREADS        LATEST COUNT-VOC +
     ALSO ASYNC          LATEST COUNT-VOC +
+    ALSO DECOMP         LATEST COUNT-VOC +
+    ALSO TIMER          LATEST COUNT-VOC +
+    ALSO RAND           LATEST COUNT-VOC +
+    ALSO REGEX          LATEST COUNT-VOC +
+    ALSO NET            LATEST COUNT-VOC +
+    ALSO DL             LATEST COUNT-VOC +
+    ALSO JSON           LATEST COUNT-VOC +
+    ALSO HTTP           LATEST COUNT-VOC +
     _cnt !
 
     S" # Shmorth Word Reference" _fp @ FPUTS 10 _fp @ FPUTC DROP
@@ -92,6 +100,14 @@ VARIABLE _cnt
     ALSO BLOCK   S" `BLOCK`"        DUMP-VOC
     ALSO THREADS S" `THREADS`"      DUMP-VOC
     ALSO ASYNC   S" `ASYNC`"        DUMP-VOC
+    ALSO DECOMP  S" `DECOMP`"       DUMP-VOC
+    ALSO TIMER   S" `TIMER`"        DUMP-VOC
+    ALSO RAND    S" `RAND`"         DUMP-VOC
+    ALSO REGEX   S" `REGEX`"        DUMP-VOC
+    ALSO NET     S" `NET`"          DUMP-VOC
+    ALSO DL      S" `DL`"           DUMP-VOC
+    ALSO JSON    S" `JSON`"         DUMP-VOC
+    ALSO HTTP    S" `HTTP`"         DUMP-VOC
 
     _fp @ FCLOSE
     ." Generated docs/words.md (" _cnt @ . ." words)" CR ;
