@@ -1,2 +1,4 @@
 \ System module tests
+ALSO SYSTEM
 TIME 0 > -1 ASSERT
+PREVIOUS

@@ -34,8 +34,10 @@ HYPOT-SQ: ( a b -- a^2+b^2 ) Sum of squares
 Use floating-point math to get the actual hypotenuse:
 
 ```forth
+ok> ALSO FLOAT
 ok> 3 4 HYPOT-SQ S>F FSQRT F. CR
 5
+ok> PREVIOUS
 ```
 
 ## Tutorial 2: Defining Custom Data Types with `CREATE` and `DOES>`
@@ -90,6 +92,9 @@ PREVIOUS
 Use the `fileio` and `string` modules to write a line to a temporary file and read it back:
 
 ```forth
+ALSO STRING
+ALSO ARRAY
+
 S" /tmp/shmorth_demo.txt" W/O FOPEN CONSTANT outfp
 S" hello shmorth" outfp FPUTS
 outfp FCLOSE
@@ -102,6 +107,8 @@ THEN
 infp FCLOSE
 buf FREE
 S" /tmp/shmorth_demo.txt" FDELETE DROP
+
+PREVIOUS PREVIOUS
 ```
 
 ## Tutorial 5: Adding a Custom C Module

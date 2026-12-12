@@ -9,7 +9,7 @@ SRC      = $(CORE_SRC) $(MOD_SRC)
 OBJ      = $(patsubst src/%.c,$(BUILD)/%.o,$(SRC))
 BIN      = $(BUILD)/shmorth
 
-.PHONY: all clean test
+.PHONY: all clean test docs
 
 all: $(BIN)
 
@@ -23,6 +23,9 @@ $(BUILD)/%.o: src/%.c src/shmorth.h
 
 clean:
 	rm -rf $(BUILD)
+
+docs: $(BIN)
+	./$(BIN) scripts/gendocs.sth
 
 test: $(BIN)
 	./$(BIN) tests/suite.sth

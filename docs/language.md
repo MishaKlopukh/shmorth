@@ -176,8 +176,10 @@ With the `conio` module loaded:
 With the `float` module loaded, floating-point values (`double`) live directly on the 64-bit data stack bit-cast to `cell`:
 
 ```forth
+ALSO FLOAT
 9 S>F FSQRT F. CR           \ prints 3
 2 S>F 3 S>F F+ F>S . CR     \ prints 5
+PREVIOUS
 ```
 
 Because `sizeof(real) == sizeof(cell)`, standard stack words (`DUP`, `DROP`, `SWAP`, `VARIABLE`, `CONSTANT`) work on floats as well as the explicit `FDUP`, `FSWAP`, `F@`, `F!` words. Short aliases (`SIN`, `COS`, `TAN`, `SQRT`, `POW`, `EXP`, `LOG`) are provided alongside the `F*` names.

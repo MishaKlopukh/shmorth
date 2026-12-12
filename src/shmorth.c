@@ -680,6 +680,9 @@ PRIM(">FLAGS", p_toflags, "( xt -- addr ) Flags byte addr", 0) {
     NEED(1);
     TOP() = (cell) & ((word *)TOP())->flags;
 }
+PRIM("LATEST", p_latest, "( -- xt ) Head word of top search-order vocab", 0) {
+    PUSH(c->order_len > 0 ? (cell)c->order[0]->head : 0);
+}
 
 PRIM("FIND", p_find, "( cstr -- xt 1 | xt -1 | cstr 0 ) Find word", 0) {
     NEED(1);
@@ -957,10 +960,7 @@ PRIM("VOCABULARY", p_vocab, "( -- ) Create a new vocabulary", 0) {
         return;
     }
     vocab *v = shm_vocab(c, c->tok);
-    word  *w = alloc_word(c, c->tok, p_vocab_exec, NULL, 0);
-    if (!w) return;
-    link_word(c->current, w);
-    comma(c, (cell)v);
+    (void)v;
 }
 
 PRIM("DEFINITIONS", p_defs, "( -- ) Set current vocab to top of search order", 0) {
@@ -1115,6 +1115,13 @@ vocab *shm_vocab(shm_ctx *c, const char *name) {
         while (tail->next)
             tail = tail->next;
         tail->next = v;
+    }
+    if (c->current && !ieq(name, "FORTH")) {
+        word *w = alloc_word(c, name, p_vocab_exec, NULL, 0);
+        if (w) {
+            link_word(c->current, w);
+            comma(c, (cell)v);
+        }
     }
     return v;
 }

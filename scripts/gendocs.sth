@@ -1,0 +1,95 @@
+\ Generate docs/words.md directly from the live Shmorth dictionary.
+\ Runs all helper words inside a temporary DOCGEN vocabulary so FORTH is untouched.
+
+ALSO STRING
+ALSO ARRAY
+
+VOCABULARY DOCGEN
+ALSO DOCGEN DEFINITIONS
+
+VARIABLE _fp
+VARIABLE _cnt
+64 ALLOC CONSTANT _nbuf
+
+: FWRITE-ESC ( cstr -- )
+    BEGIN DUP C@ DUP 0<> WHILE
+        DUP 124 = IF               \ escape '|' for Markdown tables
+            DROP 92 _fp @ FPUTC DROP 124 _fp @ FPUTC DROP
+        ELSE
+            _fp @ FPUTC DROP
+        THEN
+        1+
+    REPEAT 2DROP ;
+
+: COUNT-VOC ( xt -- n )
+    0 SWAP
+    BEGIN DUP 0<> WHILE
+        DUP >FLAGS C@ 2 AND 0= IF SWAP 1+ SWAP THEN
+        >LINK
+    REPEAT DROP ;
+
+: FWRITE-ROW ( xt -- )
+    DUP >FLAGS C@ 2 AND IF DROP EXIT THEN
+    S" | `" _fp @ FPUTS
+    DUP >NAME FWRITE-ESC
+    S" ` | " _fp @ FPUTS
+    DUP >DOC ?DUP IF
+        FWRITE-ESC
+    ELSE
+        S" (no documentation)" _fp @ FPUTS
+    THEN
+    S"  | " _fp @ FPUTS
+    >FLAGS C@ 1 AND IF S" IMM" _fp @ FPUTS THEN
+    S"  |" _fp @ FPUTS
+    10 _fp @ FPUTC DROP ;
+
+: DUMP-VOC ( title -- )
+    10 _fp @ FPUTC DROP
+    S" ## " _fp @ FPUTS _fp @ FPUTS 10 _fp @ FPUTC DROP
+    10 _fp @ FPUTC DROP
+    S" | Word | Stack Effect & Description | Flags |" _fp @ FPUTS 10 _fp @ FPUTC DROP
+    S" | --- | --- | --- |" _fp @ FPUTS 10 _fp @ FPUTC DROP
+    LATEST
+    BEGIN DUP 0<> WHILE
+        DUP FWRITE-ROW
+        >LINK
+    REPEAT DROP ;
+
+: GEN-WORDS ( -- )
+    S" docs/words.md" W/O FOPEN _fp !
+    _fp @ 0= ABORT" Failed to open docs/words.md"
+
+    0
+    ONLY                LATEST COUNT-VOC +
+    ALSO CONIO          LATEST COUNT-VOC +
+    ALSO FILEIO         LATEST COUNT-VOC +
+    ALSO FLOAT          LATEST COUNT-VOC +
+    ALSO STRING         LATEST COUNT-VOC +
+    ALSO ARRAY          LATEST COUNT-VOC +
+    ALSO SYSTEM         LATEST COUNT-VOC +
+    ALSO DEBUG          LATEST COUNT-VOC +
+    _cnt !
+
+    S" # Shmorth Word Reference" _fp @ FPUTS 10 _fp @ FPUTC DROP
+    10 _fp @ FPUTC DROP
+    S" Generated automatically from the live dictionary by `scripts/gendocs.sth`." _fp @ FPUTS 10 _fp @ FPUTC DROP
+    10 _fp @ FPUTC DROP
+    S" Total words documented: **" _fp @ FPUTS
+    _cnt @ S" %lld" _nbuf STRFORM _fp @ FPUTS
+    S" **." _fp @ FPUTS 10 _fp @ FPUTC DROP
+
+    ONLY        S" Core (`FORTH`)" DUMP-VOC
+    ALSO CONIO  S" `CONIO`"        DUMP-VOC
+    ALSO FILEIO S" `FILEIO`"       DUMP-VOC
+    ALSO FLOAT  S" `FLOAT`"        DUMP-VOC
+    ALSO STRING S" `STRING`"       DUMP-VOC
+    ALSO ARRAY  S" `ARRAY`"        DUMP-VOC
+    ALSO SYSTEM S" `SYSTEM`"       DUMP-VOC
+    ALSO DEBUG  S" `DEBUG`"        DUMP-VOC
+
+    _fp @ FCLOSE
+    ." Generated docs/words.md (" _cnt @ . ." words)" CR ;
+
+GEN-WORDS
+ALSO DOCGEN _nbuf FREE
+ONLY DEFINITIONS

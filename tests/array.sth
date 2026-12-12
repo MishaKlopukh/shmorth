@@ -1,4 +1,5 @@
 \ Array module tests
+ALSO ARRAY
 4 CELLS ALLOC CONSTANT arr
 11 arr 0 [] !
 22 arr 1 [] !
@@ -7,3 +8,4 @@ arr 0 [] @ 11 ASSERT
 arr 1 [] @ 22 ASSERT
 arr 2 [] @ 33 ASSERT
 arr FREE
+PREVIOUS

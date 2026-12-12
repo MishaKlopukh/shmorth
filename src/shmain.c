@@ -31,13 +31,16 @@ int main(int argc, char **argv) {
     SHM_SEC_BOUNDS(shm_system, system_start, system_end);
     SHM_SEC_BOUNDS(shm_debug, debug_start, debug_end);
 
-    shm_reg_range(c, NULL, conio_start, conio_end);
-    shm_reg_range(c, NULL, fileio_start, fileio_end);
-    shm_reg_range(c, NULL, float_start, float_end);
-    shm_reg_range(c, NULL, string_start, string_end);
-    shm_reg_range(c, NULL, array_start, array_end);
-    shm_reg_range(c, NULL, system_start, system_end);
-    shm_reg_range(c, NULL, debug_start, debug_end);
+    shm_reg_range(c, shm_vocab(c, "CONIO"), conio_start, conio_end);
+    shm_reg_range(c, shm_vocab(c, "FILEIO"), fileio_start, fileio_end);
+    shm_reg_range(c, shm_vocab(c, "FLOAT"), float_start, float_end);
+    shm_reg_range(c, shm_vocab(c, "STRING"), string_start, string_end);
+    shm_reg_range(c, shm_vocab(c, "ARRAY"), array_start, array_end);
+    shm_reg_range(c, shm_vocab(c, "SYSTEM"), system_start, system_end);
+    shm_reg_range(c, shm_vocab(c, "DEBUG"), debug_start, debug_end);
+
+    /* Include CONIO and FILEIO in the default search order */
+    shm_eval(c, "ALSO CONIO ALSO FILEIO");
 
     if (argc >= 3 && strcmp(argv[1], "-e") == 0) {
         int err = shm_eval(c, argv[2]);
