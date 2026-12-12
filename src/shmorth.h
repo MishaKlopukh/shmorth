@@ -141,8 +141,11 @@ int         shm_next_tok(shm_ctx *c);
 #define SHM_SEC(sec) _SHM_SEC(sec)
 #define SHM_SEC_BOUNDS(sec, s, e) _SHM_BOUNDS(sec, s, e)
 
+#define _SHM_CAT2(a, b) a##b
+#define _SHM_CAT(a, b) _SHM_CAT2(a, b)
+
 #define WORD(name, fn, doc, flags)                                                                 \
-    static const word _w_##fn SHM_SEC(SECTION) = {NULL, (name), (doc), (fn), (flags)}
+static const word _SHM_CAT(_w_, __LINE__) SHM_SEC(SECTION) = {NULL, (name), (doc), (fn), (flags)}
 
 #define PRIM(name, fn, doc, flags)                                                                 \
     static void fn(shm_ctx *c);                                                                    \

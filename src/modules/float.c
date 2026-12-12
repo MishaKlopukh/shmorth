@@ -166,3 +166,11 @@ PRIM("F!", p_fstore, "( r addr -- ) Store float", 0) {
     cell *p = (cell *)POP();
     *p      = POP();
 }
+
+WORD("SIN", p_fsin, "( a -- sin(a) ) Alias for FSIN", 0);
+WORD("COS", p_fcos, "( a -- cos(a) ) Alias for FCOS", 0);
+WORD("TAN", p_ftan, "( a -- tan(a) ) Alias for FTAN", 0);
+WORD("SQRT", p_fsqrt, "( a -- sqrt(a) ) Alias for FSQRT", 0);
+WORD("POW", p_fpow, "( a b -- a^b ) Alias for FPOW", 0);
+WORD("EXP", p_fexp, "( a -- e^a ) Alias for FEXP", 0);
+WORD("LOG", p_flog, "( a -- ln(a) ) Alias for FLOG", 0);

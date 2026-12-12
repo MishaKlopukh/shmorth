@@ -664,6 +664,22 @@ PRIM(">BODY", p_tobody, "( xt -- addr ) Data field address of word", 0) {
     word *w = (word *)POP();
     PUSH((cell)(body(w) + (w->code == p_dodoes ? 1 : 0)));
 }
+PRIM(">NAME", p_toname, "( xt -- cstr ) Name of word", 0) {
+    NEED(1);
+    TOP() = (cell)((word *)TOP())->name;
+}
+PRIM(">DOC", p_todoc, "( xt -- cstr ) Docstring of word", 0) {
+    NEED(1);
+    TOP() = (cell)((word *)TOP())->doc;
+}
+PRIM(">LINK", p_tolink, "( xt -- next ) Next word in vocab", 0) {
+    NEED(1);
+    TOP() = (cell)((word *)TOP())->next;
+}
+PRIM(">FLAGS", p_toflags, "( xt -- addr ) Flags byte addr", 0) {
+    NEED(1);
+    TOP() = (cell) & ((word *)TOP())->flags;
+}
 
 PRIM("FIND", p_find, "( cstr -- xt 1 | xt -1 | cstr 0 ) Find word", 0) {
     NEED(1);

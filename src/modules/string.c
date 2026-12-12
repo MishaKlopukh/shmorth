@@ -125,3 +125,8 @@ PRIM("STRREAL", p_strreal, "( cstr -- r flag ) Parse float from string", 0) {
     FPUSH(v);
     PUSH((*s && *end == '\0') ? -1 : 0);
 }
+
+WORD("S!", p_strcpy, "( dst src -- dst ) Alias for STRCPY", 0);
+WORD("S+", p_strcat, "( dst src -- dst ) Alias for STRCAT", 0);
+WORD("COMPARE", p_strcmp, "( s1 s2 -- n ) Alias for STRCMP", 0);
+WORD("STRINT", p_str2num, "( cstr -- n flag ) Alias for STR>NUM", 0);
