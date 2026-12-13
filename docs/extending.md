@@ -57,6 +57,12 @@ word *shm_find(shm_ctx *c, const char *name);
 ```
 Searches `c->order[0..order_len-1]` for a non-hidden word matching `name` (case-insensitive). Returns `NULL` if not found.
 
+```c
+void shm_exec(shm_ctx *c, word *w);
+void shm_docol(shm_ctx *c);
+```
+`shm_exec` runs an execution token `w` (updating `F_USED`, `TRACE`, and `WALKBACK`). `shm_docol` is the inner interpreter entry point for colon definitions and `shmucc`-compiled threaded bodies.
+
 ### Compiler & Parser Helpers (for Modules)
 
 ```c

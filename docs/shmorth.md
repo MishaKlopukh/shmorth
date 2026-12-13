@@ -30,6 +30,7 @@ SHMORTH is a 64-bit stack-based threaded language implemented in C11, loosely in
 │   ├── shmorth.h         # Public C API, structs, and primitive/section macros
 │   ├── shmorth.c         # OS-agnostic core VM and core words (section: shm_core)
 │   ├── shmain.c          # CLI/REPL host registering core + standard modules
+│   ├── shmucc.c          # AOT module compiler (.sth -> Mach-O .o)
 │   ├── modules/          # Optional C modules (each defines its own SECTION)
 │   │   ├── array.c       # shm_array
 │   │   ├── conio.c       # shm_conio

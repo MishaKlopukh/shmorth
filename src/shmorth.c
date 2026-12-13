@@ -22,11 +22,8 @@ static int ieq(const char *a, const char *b) {
     return *a == *b;
 }
 
-/* Word body pointer sits immediately after the word header on the heap */
-static inline cell *body(word *w) {
-    size_t cells = (sizeof(word) + sizeof(cell) - 1) / sizeof(cell);
-    return (cell *)w + cells;
-}
+/* Word body pointer */
+static inline cell *body(word *w) { return w->body; }
 
 static word *alloc_word(shm_ctx *c, const char *name, code_fn fn, const char *doc, uint8_t flags) {
     size_t cells = (sizeof(word) + sizeof(cell) - 1) / sizeof(cell);
@@ -40,6 +37,7 @@ static word *alloc_word(shm_ctx *c, const char *name, code_fn fn, const char *do
     w->name  = xstrdup(name);
     w->doc   = doc ? xstrdup(doc) : NULL;
     w->code  = fn;
+    w->body  = c->hp;
     w->flags = flags;
     return w;
 }
@@ -70,7 +68,7 @@ void shm_exec(shm_ctx *c, word *w) {
 }
 #define exec_word shm_exec
 
-static void p_docol(shm_ctx *c) {
+void shm_docol(shm_ctx *c) {
     word **p = (word **)body(c->cur);
     RPUSH(c->ip);
     c->ip = p;
@@ -526,7 +524,7 @@ PRIM(":", p_colon, "( -- ) Begin colon definition", 0) {
         c->err = ERR_SYNTAX;
         return;
     }
-    word *w = alloc_word(c, c->tok, p_docol, NULL, F_HIDDEN);
+    word *w = alloc_word(c, c->tok, shm_docol, NULL, F_HIDDEN);
     if (!w) return;
     link_word(c->current, w);
     c->state = 1;
@@ -607,7 +605,7 @@ PRIM("[']", p_btick, "( -- xt ) Compile execution token", F_IMM) {
         c->err = ERR_UNDEF;
         return;
     }
-    static word w_lit = {NULL, "(LIT)", NULL, p_lit, 0};
+    static word w_lit = {NULL, "(LIT)", NULL, p_lit, NULL, 0};
     comma(c, (cell)&w_lit);
     comma(c, (cell)w);
 }
@@ -656,7 +654,7 @@ PRIM("DOES>", p_does, "( -- ) Set runtime action for CREATEd word", F_IMM) {
         c->err = ERR_COMPILE_ONLY;
         return;
     }
-    static word w_does = {NULL, "(DOES>)", NULL, p_does_rt, 0};
+    static word w_does = {NULL, "(DOES>)", NULL, p_does_rt, NULL, 0};
     comma(c, (cell)&w_does);
 }
 
@@ -725,7 +723,7 @@ PRIM("LITERAL", p_literal, "( x -- ) Compile literal", F_IMM) {
         c->err = ERR_COMPILE_ONLY;
         return;
     }
-    static word w_lit = {NULL, "(LIT)", NULL, p_lit, 0};
+    static word w_lit = {NULL, "(LIT)", NULL, p_lit, NULL, 0};
     comma(c, (cell)&w_lit);
     comma(c, POP());
 }
@@ -756,8 +754,8 @@ PRIM("EXECUTE", p_exec, "( xt -- ) Execute token", 0) {
 }
 
 /* Control flow */
-static word w_branch  = {NULL, "(BRANCH)", NULL, p_branch, 0};
-static word w_zbranch = {NULL, "(0BRANCH)", NULL, p_zbranch, 0};
+static word w_branch  = {NULL, "(BRANCH)", NULL, p_branch, NULL, 0};
+static word w_zbranch = {NULL, "(0BRANCH)", NULL, p_zbranch, NULL, 0};
 
 PRIM("IF", p_if, "( flag -- ) Conditional branch", F_IMM) {
     comma(c, (cell)&w_zbranch);
@@ -860,10 +858,10 @@ static void p_xploop(shm_ctx *c) {
     }
 }
 
-static word w_xdo    = {NULL, "(XDO)", NULL, p_xdo, 0};
-static word w_xqdo   = {NULL, "(X?DO)", NULL, p_xqdo, 0};
-static word w_xloop  = {NULL, "(XLOOP)", NULL, p_xloop, 0};
-static word w_xploop = {NULL, "(+XLOOP)", NULL, p_xploop, 0};
+static word w_xdo    = {NULL, "(XDO)", NULL, p_xdo, NULL, 0};
+static word w_xqdo   = {NULL, "(X?DO)", NULL, p_xqdo, NULL, 0};
+static word w_xloop  = {NULL, "(XLOOP)", NULL, p_xloop, NULL, 0};
+static word w_xploop = {NULL, "(+XLOOP)", NULL, p_xploop, NULL, 0};
 
 PRIM("DO", p_do, "( limit start -- ) Begin counted loop", F_IMM) {
     comma(c, (cell)&w_xdo);
@@ -932,7 +930,7 @@ static void p_abortq_rt(shm_ctx *c) {
 
 PRIM("ABORT\"", p_abortq, "( flag -- ) Abort with message if flag is true", F_IMM) {
     const char *s        = shm_scan(c, '"');
-    static word w_abortq = {NULL, "(ABORT\")", NULL, p_abortq_rt, 0};
+    static word w_abortq = {NULL, "(ABORT\")", NULL, p_abortq_rt, NULL, 0};
     comma(c, (cell)&w_abortq);
     comma(c, (cell)xstrdup(s));
 }
@@ -1127,11 +1125,33 @@ vocab *shm_vocab(shm_ctx *c, const char *name) {
     return v;
 }
 
+static cell *resolve_body(shm_ctx *c, const cell *raw) {
+    if (!raw) return NULL;
+    const char *const *sp  = (const char *const *)raw;
+    cell              *dst = c->hp;
+    while (*sp) {
+        const char *name = *(sp++);
+        if (strcmp(name, "(LIT)") == 0) {
+            static word w_lit = {NULL, "(LIT)", NULL, p_lit, NULL, 0};
+            comma(c, (cell)&w_lit);
+            comma(c, (cell)(*(sp++)));
+        } else {
+            word *op = shm_find(c, name);
+            comma(c, (cell)op);
+        }
+    }
+    comma(c, 0);
+    return dst;
+}
+
 void shm_reg_range(shm_ctx *c, vocab *v, const word *start, const word *end) {
     if (!v) v = c->current;
     for (const word *t = start; t < end; t++) {
-        word *w = alloc_word(c, t->name, t->code, t->doc, t->flags);
+        word *w = alloc_word(c, t->name, t->code, t->doc, t->flags & ~F_COMPILED);
         if (!w) return;
+        if (t->body) {
+            w->body = (t->flags & F_COMPILED) ? resolve_body(c, t->body) : t->body;
+        }
         link_word(v, w);
     }
 }
@@ -1141,6 +1161,7 @@ void shm_reg(shm_ctx *c, vocab *v, const word *tbl) {
     for (size_t i = 0; tbl[i].name; i++) {
         word *w = alloc_word(c, tbl[i].name, tbl[i].code, tbl[i].doc, tbl[i].flags);
         if (!w) return;
+        if (tbl[i].body) w->body = tbl[i].body;
         link_word(v, w);
     }
 }
@@ -1160,7 +1181,7 @@ int shm_eval(shm_ctx *c, const char *src) {
     c->err              = OK;
     c->wb_len           = 0;
 
-    static word w_lit   = {NULL, "(LIT)", NULL, p_lit, 0};
+    static word w_lit   = {NULL, "(LIT)", NULL, p_lit, NULL, 0};
 
     while (!c->err && shm_next_tok(c)) {
         word *w = shm_find(c, c->tok);

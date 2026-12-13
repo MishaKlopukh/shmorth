@@ -23,9 +23,10 @@ typedef struct vocab   vocab;
 typedef void (*code_fn)(shm_ctx *c);
 
 /* Word flags */
-#define F_IMM 1    /* Immediate word */
-#define F_HIDDEN 2 /* Hidden from lookup */
-#define F_USED 4   /* Referenced */
+#define F_IMM 1      /* Immediate word */
+#define F_HIDDEN 2   /* Hidden from lookup */
+#define F_USED 4     /* Referenced */
+#define F_COMPILED 8 /* Body contains word-name strings to resolve on load */
 
 /* Dictionary word */
 struct word {
@@ -33,6 +34,7 @@ struct word {
     const char *name;
     const char *doc;
     code_fn     code;
+    cell       *body;
     uint8_t     flags;
 };
 
@@ -124,6 +126,7 @@ void        shm_reg(shm_ctx *c, vocab *v, const word *tbl);
 void        shm_reg_range(shm_ctx *c, vocab *v, const word *start, const word *end);
 word       *shm_find(shm_ctx *c, const char *name);
 void        shm_exec(shm_ctx *c, word *w);
+void        shm_docol(shm_ctx *c);
 void        shm_comma(shm_ctx *c, cell v);
 const char *shm_scan(shm_ctx *c, char delim);
 int         shm_next_tok(shm_ctx *c);
@@ -155,7 +158,7 @@ int         shm_next_tok(shm_ctx *c);
 
 #define WORD(name, fn, doc, flags)                                                                 \
     static const word _SHM_CAT(_w_, __LINE__)                                                      \
-        SHM_SEC(SECTION) = {NULL, (name), (doc), (fn), (flags)}
+        SHM_SEC(SECTION) = {NULL, (name), (doc), (fn), NULL, (flags)}
 
 #define PRIM(name, fn, doc, flags)                                                                 \
     static void fn(shm_ctx *c);                                                                    \
@@ -163,8 +166,8 @@ int         shm_next_tok(shm_ctx *c);
     static void fn(shm_ctx *c)
 
 /* Table-based registration helpers */
-#define WORD_ENTRY(name, fn, doc, flags) {NULL, (name), (doc), (fn), (flags)}
-#define WORD_END {NULL, NULL, NULL, NULL, 0}
+#define WORD_ENTRY(name, fn, doc, flags) {NULL, (name), (doc), (fn), NULL, (flags)}
+#define WORD_END {NULL, NULL, NULL, NULL, NULL, 0}
 #define NEED(n)                                                                                    \
     do {                                                                                           \
         if ((size_t)(c->stk - c->stk_base) < (size_t)(n)) {                                        \

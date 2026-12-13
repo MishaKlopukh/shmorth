@@ -8,10 +8,15 @@ MOD_SRC  = $(wildcard src/modules/*.c)
 SRC      = $(CORE_SRC) $(MOD_SRC)
 OBJ      = $(patsubst src/%.c,$(BUILD)/%.o,$(SRC))
 BIN      = $(BUILD)/shmorth
+SHMUCC   = $(BUILD)/shmucc
 
 .PHONY: all clean test docs
 
-all: $(BIN)
+all: $(BIN) $(SHMUCC)
+
+$(SHMUCC): src/shmucc.c $(BUILD)/shmorth.o
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS)
 
 $(BIN): $(OBJ)
 	@mkdir -p $(dir $@)

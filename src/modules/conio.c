@@ -55,7 +55,7 @@ static void p_dotq_rt(shm_ctx *c) {
 PRIM(".\"", p_dotq, "( -- ) Print inline string", F_IMM) {
     const char *s = shm_scan(c, '"');
     if (c->state) {
-        static word w_dotq = {NULL, "(.\")", NULL, p_dotq_rt, 0};
+        static word w_dotq = {NULL, "(.\")", NULL, p_dotq_rt, NULL, 0};
         shm_comma(c, (cell)&w_dotq);
         shm_comma(c, (cell)dup_cstr(s));
     } else {

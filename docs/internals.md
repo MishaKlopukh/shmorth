@@ -24,6 +24,7 @@ struct word {
     const char *name;   /* Case-insensitive word name */
     const char *doc;    /* Optional docstring */
     code_fn     code;   /* C implementation pointer */
+    cell       *body;   /* Pointer to word body (c->hp for runtime words, NULL for C prims) */
     uint8_t     flags;  /* F_IMM (1), F_HIDDEN (2), F_USED (4) */
 };
 ```
@@ -82,14 +83,15 @@ When a word is created on the heap via `alloc_word`:
 [ word header (padded up to cell boundary) ][ body cell 0 ][ body cell 1 ] ...
 ```
 
-The `body(word *w)` helper returns the pointer immediately after the header:
+The `body(word *w)` helper returns `w->body`:
 
 ```c
 static inline cell *body(word *w) {
-    size_t cells = (sizeof(word) + sizeof(cell) - 1) / sizeof(cell);
-    return (cell *)w + cells;
+    return w->body;
 }
 ```
+
+For runtime words created by `alloc_word`, `w->body` is initialized to `c->hp` (immediately after the header). For C primitives, `w->body` is `NULL`. For `shmucc`-compiled `.o` modules, `w->body` points to the serialized threaded body in `__DATA,__data`.
 
 Different word kinds use the body as follows:
 
@@ -155,7 +157,7 @@ Instead of maintaining a manual array of primitives per file or using runtime `_
 
 ```c
 #define WORD(name, fn, doc, flags) \
-    static const word _SHM_CAT(_w_, __LINE__) SHM_SEC(SECTION) = {NULL, (name), (doc), (fn), (flags)}
+    static const word _SHM_CAT(_w_, __LINE__) SHM_SEC(SECTION) = {NULL, (name), (doc), (fn), NULL, (flags)}
 
 #define PRIM(name, fn, doc, flags) \
     static void fn(shm_ctx *c);    \
@@ -171,3 +173,11 @@ Key details:
 - `_SHM_CAT(_w_, __LINE__)` generates a unique static symbol name per line so multiple `WORD(...)` aliases can reference the same C function `fn`.
 
 At startup, `shm_new` registers `shm_core` into `FORTH`, and the host (`shmain.c`) registers whichever optional module sections it wants via `SHM_SEC_BOUNDS` and `shm_reg_range`.
+
+## Ahead-of-Time Module Compiler (`shmucc`)
+
+`src/shmucc.c` compiles a `.sth` module directly into a Mach-O `MH_OBJECT` (`arm64`) `.o` file without generating intermediate C code or machine code:
+
+- Evaluates the `.sth` file in a fresh `shm_ctx` and collects newly defined words.
+- Serializes each word's `struct word` (48 bytes) into `__DATA,<section>` with `code` relocated to `_shm_docol` and `body` relocated to its threaded body in `__DATA,__data`.
+- Strings (`name`, `doc`, and referenced word names) are placed in `__TEXT,__cstring`.

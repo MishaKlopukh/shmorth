@@ -2,11 +2,6 @@
 #include "shmorth.h"
 #include <string.h>
 
-static cell *word_body(word *w) {
-    size_t cells = (sizeof(word) + sizeof(cell) - 1) / sizeof(cell);
-    return (cell *)w + cells;
-}
-
 static void decomp_word(shm_ctx *c, word *w) {
     if (!w) return;
     if (w->doc) fprintf(c->out, "\\ %s\n", w->doc);
@@ -17,7 +12,8 @@ static void decomp_word(shm_ctx *c, word *w) {
     (void)colon;
 
     /* Walk threaded body if it's not a C primitive */
-    word **ip = (word **)word_body(w);
+    word **ip = (word **)w->body;
+    if (!ip) return;
     fprintf(c->out, ": %s ", w->name ? w->name : "(anon)");
     while (*ip) {
         word       *op   = *(ip++);

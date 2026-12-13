@@ -18,7 +18,7 @@ static void p_sq_rt(shm_ctx *c) {
 PRIM("S\"", p_sq, "( -- cstr ) Inline C string literal", F_IMM) {
     const char *s = shm_scan(c, '"');
     if (c->state) {
-        static word w_sq = {NULL, "(S\")", NULL, p_sq_rt, 0};
+        static word w_sq = {NULL, "(S\")", NULL, p_sq_rt, NULL, 0};
         shm_comma(c, (cell)&w_sq);
         shm_comma(c, (cell)dup_str(s));
     } else {
