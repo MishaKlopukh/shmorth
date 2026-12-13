@@ -2,7 +2,7 @@
 
 Generated automatically from the live dictionary by `scripts/gendocs.sth`.
 
-Total words documented: **293**.
+Total words documented: **298**.
 
 ## Core (`FORTH`)
 
@@ -273,6 +273,11 @@ Total words documented: **293**.
 
 | Word | Stack Effect & Description | Flags |
 | --- | --- | --- |
+| `WAITPID` | ( pid -- status ) Wait for child process and return exit code |  |
+| `SPAWN-CMD` | ( cmd in out err -- pid\|-1 ) Run cmd with fds attached (-1 to inherit) |  |
+| `FD-CLOSE` | ( fd -- ) Close raw file descriptor |  |
+| `FD>FILE` | ( fd mode -- fp\|0 ) Wrap file descriptor as FILE* |  |
+| `PIPE` | ( -- rfd wfd ) Create a POSIX pipe |  |
 | `CLOCK` | ( -- ticks ) Processor time in clock ticks |  |
 | `TIME` | ( -- sec ) Current Unix timestamp |  |
 | `GETENV` | ( cstr -- val\|0 ) Get environment variable |  |
