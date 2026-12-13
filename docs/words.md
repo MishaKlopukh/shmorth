@@ -2,7 +2,7 @@
 
 Generated automatically from the live dictionary by `scripts/gendocs.sth`.
 
-Total words documented: **288**.
+Total words documented: **293**.
 
 ## Core (`FORTH`)
 
@@ -378,6 +378,11 @@ Total words documented: **288**.
 
 | Word | Stack Effect & Description | Flags |
 | --- | --- | --- |
+| `_SKIP-WS` | (no documentation) |  |
+| `_STREQ-N` | (no documentation) |  |
+| `_STRLEN` | (no documentation) |  |
+| `_COPY-QSTR` | (no documentation) |  |
+| `_COPY-BARE` | (no documentation) |  |
 | `JSON-GET` | ( json key buf max -- flag ) Extract string/number value for key |  |
 
 ## `HTTP`

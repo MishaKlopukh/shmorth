@@ -27,5 +27,5 @@ make test                     # Run tests/suite.sth
 - [Language Guide](docs/language.md)
 - [VM Internals](docs/internals.md)
 - [Extending & Embedding (C API)](docs/extending.md)
-- [Word Reference](docs/words.md) (288 words)
+- [Word Reference](docs/words.md) (293 words)
 - [Tutorials](docs/tutorials.md)

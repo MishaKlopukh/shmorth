@@ -30,16 +30,27 @@ SHMORTH is a 64-bit stack-based threaded language implemented in C11, loosely in
 │   ├── shmorth.h         # Public C API, structs, and primitive/section macros
 │   ├── shmorth.c         # OS-agnostic core VM and core words (section: shm_core)
 │   ├── shmain.c          # CLI/REPL host registering core + standard modules
-│   ├── shmucc.c          # AOT module compiler (.sth -> Mach-O .o)
+│   ├── shmucc.c          # AOT module compiler (.sth -> Mach-O/ELF .o)
 │   ├── modules/          # Optional C modules (each defines its own SECTION)
 │   │   ├── array.c       # shm_array
+│   │   ├── async.c       # shm_async
+│   │   ├── block.c       # shm_block
 │   │   ├── conio.c       # shm_conio
 │   │   ├── debug.c       # shm_debug
+│   │   ├── decomp.c      # shm_decomp
+│   │   ├── dl.c          # shm_dl
 │   │   ├── fileio.c      # shm_fileio
 │   │   ├── float.c       # shm_float
+│   │   ├── http.c        # shm_http
+│   │   ├── net.c         # shm_net
+│   │   ├── rand.c        # shm_rand
+│   │   ├── regex.c       # shm_regex
 │   │   ├── string.c      # shm_string
-│   │   └── system.c      # shm_system
-│   └── shmodules/        # Shmorth source modules (.sth)
+│   │   ├── system.c      # shm_system
+│   │   ├── threads.c     # shm_threads
+│   │   └── time.c        # shm_time
+│   └── shmodules/        # Shmorth source modules (.sth, compiled via shmucc)
+│       └── json.sth      # shm_json
 └── tests/                # Modular Shmorth test suite
     ├── suite.sth         # Entry point run by `make test`
     ├── common.sth

@@ -176,8 +176,11 @@ At startup, `shm_new` registers `shm_core` into `FORTH`, and the host (`shmain.c
 
 ## Ahead-of-Time Module Compiler (`shmucc`)
 
-`src/shmucc.c` compiles a `.sth` module directly into a Mach-O `MH_OBJECT` (`arm64`) `.o` file without generating intermediate C code or machine code:
+`src/shmucc.c` compiles a `.sth` module directly into a native relocatable object file (`.o`) without generating intermediate C code or machine code:
 
+- **macOS (`__APPLE__`)**: emits Mach-O `MH_OBJECT` (`arm64` / `x86_64`).
+- **Linux / ELF**: self-contained ELF64 `ET_REL` emitter (`aarch64` / `x86_64`).
 - Evaluates the `.sth` file in a fresh `shm_ctx` and collects newly defined words.
-- Serializes each word's `struct word` (48 bytes) into `__DATA,<section>` with `code` relocated to `_shm_docol` and `body` relocated to its threaded body in `__DATA,__data`.
-- Strings (`name`, `doc`, and referenced word names) are placed in `__TEXT,__cstring`.
+- Serializes each word's `struct word` into `__DATA,<section>` (Mach-O) or `<section>` (ELF) with `code` relocated to `shm_docol`, `body` relocated to its threaded body in `__DATA,__data` / `.data`, and `F_COMPILED` set.
+- Handles `(LIT)`, branches/loops (`(BRANCH)`, `(0BRANCH)`, `(X?DO)`, `(XLOOP)`, `(+XLOOP)`), and inline strings (`(S")`, `(.")`, `(ABORT")`).
+- At registration time, `shm_reg_range` performs a two-pass link and calls `resolve_body` to resolve word-name references into live `word *` pointers.
