@@ -164,7 +164,7 @@ Total words documented: **293**.
 | `."` | ( -- ) Print inline string | IMM |
 | `KEY` | ( -- c ) Read a character from stdin |  |
 | `.S` | ( -- ) Print stack non-destructively |  |
-| `TYPE` | ( addr len -- ) Print string |  |
+| `TYPE` | ( cstr -- ) Print C string |  |
 | `SPACES` | ( n -- ) Print n spaces |  |
 | `SPACE` | ( -- ) Print space |  |
 | `CR` | ( -- ) Print newline |  |

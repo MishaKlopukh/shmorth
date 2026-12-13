@@ -31,11 +31,10 @@ PRIM("SPACES", p_spaces, "( n -- ) Print n spaces", 0) {
         fputc(' ', c->out);
 }
 
-PRIM("TYPE", p_type, "( addr len -- ) Print string", 0) {
-    NEED(2);
-    cell        n = POP();
+PRIM("TYPE", p_type, "( cstr -- ) Print C string", 0) {
+    NEED(1);
     const char *s = (const char *)POP();
-    fwrite(s, 1, (size_t)n, c->out);
+    if (s) fputs(s, c->out);
 }
 
 PRIM(".S", p_dots, "( -- ) Print stack non-destructively", 0) {

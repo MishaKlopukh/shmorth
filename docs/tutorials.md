@@ -102,7 +102,7 @@ outfp FCLOSE
 128 ALLOC CONSTANT buf
 S" /tmp/shmorth_demo.txt" R/O FOPEN CONSTANT infp
 buf 128 infp FGETS IF
-    buf DUP STRLEN TYPE CR
+    buf TYPE CR
 THEN
 infp FCLOSE
 buf FREE
