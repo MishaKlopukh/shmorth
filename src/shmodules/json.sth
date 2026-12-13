@@ -1,0 +1,78 @@
+\ Pure Shmorth JSON module (compiled via shmucc into section shm_json)
+
+: _SKIP-WS ( p -- p' )
+    BEGIN DUP C@ DUP 32 = SWAP DUP 9 = SWAP DUP 10 = SWAP 13 = OR OR OR WHILE
+        1+
+    REPEAT ;
+
+: _STREQ-N ( p1 p2 n -- flag )
+    0 DO
+        OVER C@ OVER C@ <> IF 2DROP R> DROP R> DROP 0 EXIT THEN
+        1+ SWAP 1+ SWAP
+    LOOP 2DROP -1 ;
+
+: _STRLEN ( p -- n )
+    0 SWAP
+    BEGIN DUP C@ 0<> WHILE
+        1+ SWAP 1+ SWAP
+    REPEAT DROP ;
+
+: _COPY-QSTR ( src dst max -- )
+    1- >R
+    BEGIN OVER C@ DUP 0<> SWAP 34 <> AND R@ 0> AND WHILE
+        OVER C@ OVER C!
+        1+ SWAP 1+ SWAP
+        R> 1- >R
+    REPEAT
+    R> DROP
+    0 OVER C! 2DROP ;
+
+: _COPY-BARE ( src dst max -- len )
+    1- 0 >R >R
+    BEGIN
+        OVER C@
+        DUP 0<> SWAP
+        DUP 44 <> SWAP
+        DUP 125 <> SWAP
+        DUP 93 <> SWAP
+        32 > AND AND AND AND
+        R@ 0> AND
+    WHILE
+        OVER C@ OVER C!
+        1+ SWAP 1+ SWAP
+        R> 1- R> 1+ SWAP >R >R
+    REPEAT
+    R> DROP
+    0 OVER C! 2DROP
+    R> ;
+
+: JSON-GET ( json key buf max -- flag )
+    >R >R >R
+    R@ _STRLEN >R
+    \ stack: p ; R: max buf key klen
+    BEGIN DUP C@ 0<> WHILE
+        DUP C@ 34 = IF
+            1+
+            DUP R> R@ SWAP DUP >R _STREQ-N IF
+                R@ + DUP C@ 34 = IF
+                    1+ _SKIP-WS
+                    DUP C@ 58 = IF
+                        1+ _SKIP-WS
+                        DUP C@ 34 = IF
+                            1+
+                            R> DROP R> DROP
+                            R> R> _COPY-QSTR
+                            -1 EXIT
+                        ELSE
+                            R> DROP R> DROP
+                            R> R> _COPY-BARE
+                            0> EXIT
+                        THEN
+                    THEN
+                THEN
+            THEN
+        ELSE
+            1+
+        THEN
+    REPEAT
+    DROP R> DROP R> DROP R> 0 SWAP C! R> DROP 0 ; DOC" ( json key buf max -- flag ) Extract string/number value for key"

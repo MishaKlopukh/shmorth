@@ -82,11 +82,8 @@ void shm_docol(shm_ctx *c) {
 }
 
 PRIM("EXIT", p_exit, "( -- ) Return from word", 0) {
-    if (c->rstk <= c->rstk_base) {
-        c->err = ERR_RSTACK_UNDER;
-        return;
-    }
-    c->ip = RPOP();
+    static word *end_ip = NULL;
+    c->ip               = &end_ip;
 }
 
 static void p_lit(shm_ctx *c) {
@@ -1135,6 +1132,27 @@ static cell *resolve_body(shm_ctx *c, const cell *raw) {
             static word w_lit = {NULL, "(LIT)", NULL, p_lit, NULL, 0};
             comma(c, (cell)&w_lit);
             comma(c, (cell)(*(sp++)));
+        } else if (strcmp(name, "(BRANCH)") == 0) {
+            comma(c, (cell)&w_branch);
+            comma(c, (cell)(*(sp++)));
+        } else if (strcmp(name, "(0BRANCH)") == 0) {
+            comma(c, (cell)&w_zbranch);
+            comma(c, (cell)(*(sp++)));
+        } else if (strcmp(name, "(XDO)") == 0) {
+            comma(c, (cell)&w_xdo);
+        } else if (strcmp(name, "(X?DO)") == 0) {
+            comma(c, (cell)&w_xqdo);
+            comma(c, (cell)(*(sp++)));
+        } else if (strcmp(name, "(XLOOP)") == 0) {
+            comma(c, (cell)&w_xloop);
+            comma(c, (cell)(*(sp++)));
+        } else if (strcmp(name, "(+XLOOP)") == 0) {
+            comma(c, (cell)&w_xploop);
+            comma(c, (cell)(*(sp++)));
+        } else if (strcmp(name, "(ABORT\")") == 0) {
+            static word w_abortq = {NULL, "(ABORT\")", NULL, p_abortq_rt, NULL, 0};
+            comma(c, (cell)&w_abortq);
+            comma(c, (cell)(*(sp++)));
         } else {
             word *op = shm_find(c, name);
             comma(c, (cell)op);
@@ -1146,13 +1164,39 @@ static cell *resolve_body(shm_ctx *c, const cell *raw) {
 
 void shm_reg_range(shm_ctx *c, vocab *v, const word *start, const word *end) {
     if (!v) v = c->current;
+    word *first = NULL;
     for (const word *t = start; t < end; t++) {
         word *w = alloc_word(c, t->name, t->code, t->doc, t->flags & ~F_COMPILED);
         if (!w) return;
-        if (t->body) {
-            w->body = (t->flags & F_COMPILED) ? resolve_body(c, t->body) : t->body;
-        }
+        w->body = (t->flags & F_COMPILED) ? NULL : t->body;
         link_word(v, w);
+        if (!first) first = w;
+    }
+    /* Second pass: resolve compiled bodies now that all words in range are linked */
+    vocab *saved = c->order[0];
+    int    had   = c->order_len;
+    if (had > 0) {
+        c->order[0] = v;
+        if (had < 16) {
+            memmove(&c->order[1], &c->order[0], (size_t)had * sizeof(vocab *));
+            c->order_len++;
+            c->order[1] = saved;
+        }
+    }
+    const word *t = start;
+    for (word *w = v->head; t < end && w; t++) {
+        /* Find matching linked word */
+        word *mw = v->head;
+        while (mw && mw->name != t->name && strcmp(mw->name, t->name) != 0)
+            mw = mw->next;
+        if (mw && (t->flags & F_COMPILED) && t->body) {
+            mw->body = resolve_body(c, t->body);
+        }
+    }
+    if (had > 0 && c->order_len > had) {
+        memmove(&c->order[0], &c->order[1], (size_t)had * sizeof(vocab *));
+        c->order_len = had;
+        c->order[0]  = saved;
     }
 }
 
