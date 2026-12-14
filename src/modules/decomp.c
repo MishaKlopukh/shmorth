@@ -40,7 +40,7 @@ PRIM("XT-SEE", p_xt_see, "( xt -- ) Decompile word by execution token", 0) {
     decomp_word(c, (word *)POP());
 }
 
-PRIM("SEE", p_see, "( -- ) Decompile next word", 0) {
+PRIM("SEE", p_see, "( \"name\" -- ) Decompile next word", 0) {
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
         return;

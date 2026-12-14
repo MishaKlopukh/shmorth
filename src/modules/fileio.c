@@ -1,7 +1,7 @@
 #define SECTION shm_fileio
 #include "shmorth.h"
 
-PRIM("INCLUDE", p_include, "( -- ) Load and evaluate file", 0) {
+PRIM("INCLUDE", p_include, "( \"filename\" -- ) Load and evaluate file", 0) {
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
         return;

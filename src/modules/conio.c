@@ -51,7 +51,7 @@ static void p_dotq_rt(shm_ctx *c) {
     fputs(s, c->out);
 }
 
-PRIM(".\"", p_dotq, "( -- ) Print inline string", F_IMM) {
+PRIM(".\"", p_dotq, "( \"ccc<quote>\" -- ) Print inline string", F_IMM) {
     const char *s = shm_scan(c, '"');
     if (c->state) {
         static word w_dotq = {NULL, "(.\")", NULL, p_dotq_rt, NULL, 0};

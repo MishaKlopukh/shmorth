@@ -516,7 +516,7 @@ PRIM(",", p_comma, "( x -- ) Compile cell onto heap", 0) {
 }
 
 /* Defining & Compiling */
-PRIM(":", p_colon, "( -- ) Begin colon definition", 0) {
+PRIM(":", p_colon, "( \"name\" -- ) Begin colon definition", 0) {
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
         return;
@@ -541,7 +541,7 @@ PRIM("IMMEDIATE", p_imm, "( -- ) Mark last word immediate", 0) {
     if (c->current->head) c->current->head->flags |= F_IMM;
 }
 
-PRIM("CREATE", p_create, "( -- ) Create dictionary entry", 0) {
+PRIM("CREATE", p_create, "( \"name\" -- ) Create dictionary entry", 0) {
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
         return;
@@ -552,7 +552,7 @@ PRIM("CREATE", p_create, "( -- ) Create dictionary entry", 0) {
     comma(c, 0); /* DOES> pointer slot */
 }
 
-PRIM("VARIABLE", p_var_def, "( -- ) Define a variable", 0) {
+PRIM("VARIABLE", p_var_def, "( \"name\" -- ) Define a variable", 0) {
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
         return;
@@ -563,7 +563,7 @@ PRIM("VARIABLE", p_var_def, "( -- ) Define a variable", 0) {
     comma(c, 0);
 }
 
-PRIM("CONSTANT", p_const_def, "( x -- ) Define a constant", 0) {
+PRIM("CONSTANT", p_const_def, "( x \"name\" -- ) Define a constant", 0) {
     NEED(1);
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
@@ -575,7 +575,7 @@ PRIM("CONSTANT", p_const_def, "( x -- ) Define a constant", 0) {
     comma(c, POP());
 }
 
-PRIM("'", p_tick, "( -- xt ) Execution token of next word", 0) {
+PRIM("'", p_tick, "( \"name\" -- xt ) Execution token of next word", 0) {
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
         return;
@@ -588,7 +588,7 @@ PRIM("'", p_tick, "( -- xt ) Execution token of next word", 0) {
     PUSH((cell)w);
 }
 
-PRIM("[']", p_btick, "( -- xt ) Compile execution token", F_IMM) {
+PRIM("[']", p_btick, "( \"name\" -- xt ) Compile execution token", F_IMM) {
     if (!c->state) {
         c->err = ERR_COMPILE_ONLY;
         return;
@@ -607,7 +607,7 @@ PRIM("[']", p_btick, "( -- xt ) Compile execution token", F_IMM) {
     comma(c, (cell)w);
 }
 
-PRIM("2VARIABLE", p_2var_def, "( -- ) Define a 2-cell variable", 0) {
+PRIM("2VARIABLE", p_2var_def, "( \"name\" -- ) Define a 2-cell variable", 0) {
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
         return;
@@ -625,7 +625,7 @@ static void p_2const(shm_ctx *c) {
     PUSH(b[0]);
 }
 
-PRIM("2CONSTANT", p_2const_def, "( x2 x1 -- ) Define a 2-cell constant", 0) {
+PRIM("2CONSTANT", p_2const_def, "( x2 x1 \"name\" -- ) Define a 2-cell constant", 0) {
     NEED(2);
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
@@ -725,7 +725,7 @@ PRIM("LITERAL", p_literal, "( x -- ) Compile literal", F_IMM) {
     comma(c, POP());
 }
 
-PRIM("COMPILE", p_compile, "( -- ) Compile next word at runtime", F_IMM) {
+PRIM("COMPILE", p_compile, "( \"name\" -- ) Compile next word at runtime", F_IMM) {
     if (!c->state) {
         c->err = ERR_COMPILE_ONLY;
         return;
@@ -742,7 +742,7 @@ PRIM("COMPILE", p_compile, "( -- ) Compile next word at runtime", F_IMM) {
     comma(c, (cell)w);
 }
 
-PRIM("[COMPILE]", p_bcompile, "( -- ) Compile immediate word", F_IMM) { p_compile(c); }
+PRIM("[COMPILE]", p_bcompile, "( \"name\" -- ) Compile immediate word", F_IMM) { p_compile(c); }
 
 PRIM("EXECUTE", p_exec, "( xt -- ) Execute token", 0) {
     NEED(1);
@@ -925,7 +925,7 @@ static void p_abortq_rt(shm_ctx *c) {
     }
 }
 
-PRIM("ABORT\"", p_abortq, "( flag -- ) Abort with message if flag is true", F_IMM) {
+PRIM("ABORT\"", p_abortq, "( flag \"ccc<quote>\" -- ) Abort with message if flag is true", F_IMM) {
     const char *s        = shm_scan(c, '"');
     static word w_abortq = {NULL, "(ABORT\")", NULL, p_abortq_rt, NULL, 0};
     comma(c, (cell)&w_abortq);
@@ -939,8 +939,8 @@ PRIM("QUIT", p_quit, "( -- ) Reset return stack and interpret state", 0) {
 }
 
 /* Comments */
-PRIM("(", p_paren, "( -- ) Inline comment", F_IMM) { scan_until(c, ')'); }
-PRIM("\\", p_backslash, "( -- ) Line comment", F_IMM) {
+PRIM("(", p_paren, "( \"ccc<paren>\" -- ) Inline comment", F_IMM) { scan_until(c, ')'); }
+PRIM("\\", p_backslash, "( \"ccc<eol>\" -- ) Line comment", F_IMM) {
     while (*c->in && *c->in != '\n')
         c->in++;
 }
@@ -950,7 +950,7 @@ static void p_vocab_exec(shm_ctx *c) {
     if (c->order_len > 0) c->order[0] = (vocab *)(*body(c->cur));
 }
 
-PRIM("VOCABULARY", p_vocab, "( -- ) Create a new vocabulary", 0) {
+PRIM("VOCABULARY", p_vocab, "( \"name\" -- ) Create a new vocabulary", 0) {
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
         return;
@@ -990,14 +990,14 @@ PRIM("ORDER", p_order, "( -- ) Print vocabulary search order", 0) {
 }
 
 /* Documentation */
-PRIM("DOC\"", p_docq, "( -- ) Attach docstring to last word", F_IMM) {
+PRIM("DOC\"", p_docq, "( \"ccc<quote>\" -- ) Attach docstring to last word", F_IMM) {
     const char *s = scan_until(c, '"');
     if (c->current && c->current->head) {
         c->current->head->doc = xstrdup(s);
     }
 }
 
-PRIM("HELP", p_help, "( -- ) Show docstring for next word", 0) {
+PRIM("HELP", p_help, "( \"name\" -- ) Show docstring for next word", 0) {
     if (!shm_next_tok(c)) {
         c->err = ERR_SYNTAX;
         return;

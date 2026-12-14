@@ -15,7 +15,7 @@ static void p_sq_rt(shm_ctx *c) {
     PUSH((cell)s);
 }
 
-PRIM("S\"", p_sq, "( -- cstr ) Inline C string literal", F_IMM) {
+PRIM("S\"", p_sq, "( \"ccc<quote>\" -- cstr ) Inline C string literal", F_IMM) {
     const char *s = shm_scan(c, '"');
     if (c->state) {
         static word w_sq = {NULL, "(S\")", NULL, p_sq_rt, NULL, 0};
