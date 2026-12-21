@@ -143,18 +143,56 @@ int shm_next_tok(shm_ctx *c) {
     return 1;
 }
 
+static int hex_val(char ch) {
+    if (ch >= '0' && ch <= '9') return ch - '0';
+    if (ch >= 'a' && ch <= 'f') return 10 + (ch - 'a');
+    if (ch >= 'A' && ch <= 'F') return 10 + (ch - 'A');
+    return -1;
+}
+
 const char *shm_scan(shm_ctx *c, char delim) {
     if (*c->in == ' ') c->in++;
-    const char *start = c->in;
-    while (*c->in && *c->in != delim)
-        c->in++;
-    size_t len = (size_t)(c->in - start);
+    char  *buf   = c->strbuf[c->str_idx];
+    c->str_idx   = (c->str_idx + 1) % (int)c->cfg.str_cnt;
+    size_t max   = c->cfg.str_len > 0 ? c->cfg.str_len - 1 : 0;
+    size_t out_i = 0;
+
+    while (*c->in && *c->in != delim) {
+        char ch = *c->in++;
+        if (delim == '"' && ch == '\\' && *c->in) {
+            char esc = *c->in++;
+            switch (esc) {
+            case '"':  ch = '"';  break;
+            case '\\': ch = '\\'; break;
+            case 'n':  ch = '\n'; break;
+            case 'r':  ch = '\r'; break;
+            case 't':  ch = '\t'; break;
+            case '0':  ch = '\0'; break;
+            case 'a':  ch = '\a'; break;
+            case 'b':  ch = '\b'; break;
+            case 'e':  ch = 27;   break;
+            case 'f':  ch = '\f'; break;
+            case 'v':  ch = '\v'; break;
+            case 'x': {
+                int h1 = hex_val(c->in[0]);
+                int h2 = (h1 >= 0) ? hex_val(c->in[1]) : -1;
+                if (h1 >= 0 && h2 >= 0) {
+                    ch = (char)((h1 << 4) | h2);
+                    c->in += 2;
+                } else {
+                    ch = esc;
+                }
+                break;
+            }
+            default:
+                ch = esc;
+                break;
+            }
+        }
+        if (out_i < max) buf[out_i++] = ch;
+    }
     if (*c->in == delim) c->in++;
-    char *buf  = c->strbuf[c->str_idx];
-    c->str_idx = (c->str_idx + 1) % (int)c->cfg.str_cnt;
-    if (len >= c->cfg.str_len) len = c->cfg.str_len - 1;
-    memcpy(buf, start, len);
-    buf[len] = '\0';
+    buf[out_i] = '\0';
     return buf;
 }
 
@@ -1223,6 +1261,7 @@ int shm_eval(shm_ctx *c, const char *src) {
     const char *prev_in = c->in;
     c->in               = src;
     c->err              = OK;
+    c->err_line         = 0;
     c->wb_len           = 0;
 
     static word w_lit   = {NULL, "(LIT)", NULL, p_lit, NULL, 0};
@@ -1253,6 +1292,14 @@ int shm_eval(shm_ctx *c, const char *src) {
                 c->err = ERR_UNDEF;
             }
         }
+    }
+
+    if (c->err && c->err_line == 0 && src && c->in >= src) {
+        int line = 1;
+        for (const char *p = src; p < c->in && *p; p++) {
+            if (*p == '\n') line++;
+        }
+        c->err_line = line;
     }
 
     if (c->err && c->walkback && c->wb_len > 0) {
