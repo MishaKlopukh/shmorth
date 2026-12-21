@@ -1084,6 +1084,44 @@ PRIM("EVALUATE", p_eval, "( cstr -- ) Evaluate C string", 0) {
     const char *s = (const char *)POP();
     shm_eval(c, s);
 }
+PRIM("PARSE-NAME", p_parse_name, "( -- cstr | 0 ) Parse next whitespace-delimited token", 0) {
+    if (!shm_next_tok(c)) {
+        PUSH(0);
+        return;
+    }
+    char *buf = c->strbuf[c->str_idx++ % c->cfg.str_cnt];
+    strncpy(buf, c->tok, c->cfg.str_len - 1);
+    buf[c->cfg.str_len - 1] = '\0';
+    PUSH((cell)buf);
+}
+PRIM("PARSE", p_parse, "( char -- cstr ) Scan input up to delimiter char", 0) {
+    NEED(1);
+    char delim = (char)POP();
+    PUSH((cell)shm_scan(c, delim));
+}
+PRIM("CHAR", p_char, "( \"name\" -- c ) Push ASCII code of first char of next token", 0) {
+    if (!shm_next_tok(c)) {
+        c->err = ERR_SYNTAX;
+        return;
+    }
+    PUSH((cell)(unsigned char)c->tok[0]);
+}
+PRIM("[CHAR]", p_bchar, "( \"name\" -- ) Compile ASCII code of first char of next token", F_IMM) {
+    if (!c->state) {
+        c->err = ERR_COMPILE_ONLY;
+        return;
+    }
+    if (!shm_next_tok(c)) {
+        c->err = ERR_SYNTAX;
+        return;
+    }
+    static word w_lit = {NULL, "(LIT)", NULL, p_lit, NULL, 0};
+    comma(c, (cell)&w_lit);
+    comma(c, (cell)(unsigned char)c->tok[0]);
+}
+PRIM(">IN", p_to_in, "( -- addr ) Address of input stream pointer", 0) {
+    PUSH((cell)&c->in);
+}
 PRIM("BYE", p_bye, "( -- ) Exit shmorth", 0) {
     (void)c;
     exit(0);

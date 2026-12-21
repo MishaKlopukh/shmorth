@@ -88,6 +88,10 @@ Mark the most recently defined word as immediate with `IMMEDIATE`. Immediate wor
 - `:NONAME ... ;` — compile an anonymous colon definition without adding a name to the dictionary and push its `xt` onto the stack.
 - `EXECUTE` — execute an `xt`.
 - `COMPILE` / `[COMPILE]` — compile the next word (including immediate words).
+- `PARSE-NAME` `( -- cstr | 0 )` — parse the next whitespace-delimited token from the input stream.
+- `PARSE` `( char -- cstr )` — scan the input stream up to `char` and return a ring-buffered C string.
+- `CHAR` / `[CHAR]` — push (or compile) the ASCII code of the first character of the next token.
+- `>IN` `( -- addr )` — address of the input stream pointer (`c->in`).
 
 ```forth
 : THREE-CONST [ 1 2 + ] LITERAL ;

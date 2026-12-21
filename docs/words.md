@@ -2,7 +2,7 @@
 
 Generated automatically from the live dictionary by `scripts/gendocs.sth`.
 
-Total words documented: **299**.
+Total words documented: **304**.
 
 ## Core (`FORTH`)
 
@@ -28,6 +28,11 @@ Total words documented: **299**.
 | `FILEIO` | (no documentation) |  |
 | `CONIO` | (no documentation) |  |
 | `BYE` | ( -- ) Exit shmorth |  |
+| `>IN` | ( -- addr ) Address of input stream pointer |  |
+| `[CHAR]` | ( "name" -- ) Compile ASCII code of first char of next token | IMM |
+| `CHAR` | ( "name" -- c ) Push ASCII code of first char of next token |  |
+| `PARSE` | ( char -- cstr ) Scan input up to delimiter char |  |
+| `PARSE-NAME` | ( -- cstr \| 0 ) Parse next whitespace-delimited token |  |
 | `EVALUATE` | ( cstr -- ) Evaluate C string |  |
 | `DECIMAL` | ( -- ) Set base to 10 |  |
 | `HEX` | ( -- ) Set base to 16 |  |
