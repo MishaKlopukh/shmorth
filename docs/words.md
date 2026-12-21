@@ -2,7 +2,7 @@
 
 Generated automatically from the live dictionary by `scripts/gendocs.sth`.
 
-Total words documented: **298**.
+Total words documented: **299**.
 
 ## Core (`FORTH`)
 
@@ -35,18 +35,18 @@ Total words documented: **298**.
 | `WALKBACK` | ( flag -- ) Enable/disable error walkback |  |
 | `TRACE` | ( flag -- ) Enable/disable execution trace |  |
 | `WORDS` | ( -- ) List words in search order |  |
-| `HELP` | ( -- ) Show docstring for next word |  |
-| `DOC"` | ( -- ) Attach docstring to last word | IMM |
+| `HELP` | ( "name" -- ) Show docstring for next word |  |
+| `DOC"` | ( "ccc<quote>" -- ) Attach docstring to last word | IMM |
 | `ORDER` | ( -- ) Print vocabulary search order |  |
 | `PREVIOUS` | ( -- ) Drop top of search order |  |
 | `ALSO` | ( -- ) Duplicate top of search order |  |
 | `ONLY` | ( -- ) Reset search order to FORTH |  |
 | `DEFINITIONS` | ( -- ) Set current vocab to top of search order |  |
-| `VOCABULARY` | ( -- ) Create a new vocabulary |  |
-| `\` | ( -- ) Line comment | IMM |
-| `(` | ( -- ) Inline comment | IMM |
+| `VOCABULARY` | ( "name" -- ) Create a new vocabulary |  |
+| `\` | ( "ccc<eol>" -- ) Line comment | IMM |
+| `(` | ( "ccc<paren>" -- ) Inline comment | IMM |
 | `QUIT` | ( -- ) Reset return stack and interpret state |  |
-| `ABORT"` | ( flag -- ) Abort with message if flag is true | IMM |
+| `ABORT"` | ( flag "ccc<quote>" -- ) Abort with message if flag is true | IMM |
 | `ABORT` | ( ... -- ) Clear stack and abort |  |
 | `LEAVE` | ( -- ) Exit DO loop immediately |  |
 | `J` | ( -- n ) Outer loop index |  |
@@ -64,8 +64,8 @@ Total words documented: **298**.
 | `ELSE` | ( -- ) Alternate branch | IMM |
 | `IF` | ( flag -- ) Conditional branch | IMM |
 | `EXECUTE` | ( xt -- ) Execute token |  |
-| `[COMPILE]` | ( -- ) Compile immediate word | IMM |
-| `COMPILE` | ( -- ) Compile next word at runtime | IMM |
+| `[COMPILE]` | ( "name" -- ) Compile immediate word | IMM |
+| `COMPILE` | ( "name" -- ) Compile next word at runtime | IMM |
 | `LITERAL` | ( x -- ) Compile literal | IMM |
 | `STATE` | ( -- addr ) Compilation state variable |  |
 | `]` | ( -- ) Enter compile state |  |
@@ -79,16 +79,17 @@ Total words documented: **298**.
 | `>NAME` | ( xt -- cstr ) Name of word |  |
 | `>BODY` | ( xt -- addr ) Data field address of word |  |
 | `DOES>` | ( -- ) Set runtime action for CREATEd word | IMM |
-| `2CONSTANT` | ( x2 x1 -- ) Define a 2-cell constant |  |
-| `2VARIABLE` | ( -- ) Define a 2-cell variable |  |
-| `[']` | ( -- xt ) Compile execution token | IMM |
-| `'` | ( -- xt ) Execution token of next word |  |
-| `CONSTANT` | ( x -- ) Define a constant |  |
-| `VARIABLE` | ( -- ) Define a variable |  |
-| `CREATE` | ( -- ) Create dictionary entry |  |
+| `2CONSTANT` | ( x2 x1 "name" -- ) Define a 2-cell constant |  |
+| `2VARIABLE` | ( "name" -- ) Define a 2-cell variable |  |
+| `[']` | ( "name" -- xt ) Compile execution token | IMM |
+| `'` | ( "name" -- xt ) Execution token of next word |  |
+| `CONSTANT` | ( x "name" -- ) Define a constant |  |
+| `VARIABLE` | ( "name" -- ) Define a variable |  |
+| `CREATE` | ( "name" -- ) Create dictionary entry |  |
 | `IMMEDIATE` | ( -- ) Mark last word immediate |  |
 | `;` | ( -- ) End colon definition | IMM |
-| `:` | ( -- ) Begin colon definition |  |
+| `:NONAME` | ( -- xt ) Begin anonymous colon definition |  |
+| `:` | ( "name" -- ) Begin colon definition |  |
 | `,` | ( x -- ) Compile cell onto heap |  |
 | `ALLOT` | ( n -- ) Allocate n bytes on heap |  |
 | `HERE` | ( -- addr ) Dictionary heap pointer |  |
@@ -161,7 +162,7 @@ Total words documented: **298**.
 
 | Word | Stack Effect & Description | Flags |
 | --- | --- | --- |
-| `."` | ( -- ) Print inline string | IMM |
+| `."` | ( "ccc<quote>" -- ) Print inline string | IMM |
 | `KEY` | ( -- c ) Read a character from stdin |  |
 | `.S` | ( -- ) Print stack non-destructively |  |
 | `TYPE` | ( cstr -- ) Print C string |  |
@@ -189,7 +190,7 @@ Total words documented: **298**.
 | `R/W` | ( -- mode ) Read-write file mode |  |
 | `W/O` | ( -- mode ) Write-only file mode |  |
 | `R/O` | ( -- mode ) Read-only file mode |  |
-| `INCLUDE` | ( -- ) Load and evaluate file |  |
+| `INCLUDE` | ( "filename" -- ) Load and evaluate file |  |
 
 ## `FLOAT`
 
@@ -255,7 +256,7 @@ Total words documented: **298**.
 | `STRCPY` | ( dst src -- dst ) Copy string |  |
 | `STRCMP` | ( s1 s2 -- n ) Compare strings |  |
 | `STRLEN` | ( cstr -- n ) String length |  |
-| `S"` | ( -- cstr ) Inline C string literal | IMM |
+| `S"` | ( "ccc<quote>" -- cstr ) Inline C string literal | IMM |
 
 ## `ARRAY`
 
@@ -328,7 +329,7 @@ Total words documented: **298**.
 
 | Word | Stack Effect & Description | Flags |
 | --- | --- | --- |
-| `SEE` | ( -- ) Decompile next word |  |
+| `SEE` | ( "name" -- ) Decompile next word |  |
 | `XT-SEE` | ( xt -- ) Decompile word by execution token |  |
 
 ## `TIMER`

@@ -85,6 +85,7 @@ Mark the most recently defined word as immediate with `IMMEDIATE`. Immediate wor
 - `STATE` — address of the compilation state flag (`0` = interpret, `1` = compile).
 - `LITERAL` — compile the top of stack as a literal value inside a definition.
 - `'` / `[']` — obtain the execution token (`xt`, a `word *`) of the next word (interpret-time / compile-time).
+- `:NONAME ... ;` — compile an anonymous colon definition without adding a name to the dictionary and push its `xt` onto the stack.
 - `EXECUTE` — execute an `xt`.
 - `COMPILE` / `[COMPILE]` — compile the next word (including immediate words).
 

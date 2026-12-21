@@ -43,6 +43,9 @@ c1 123 ASSERT
 : SQ ( n -- n^2 ) DUP * ; DOC" Square a number"
 7 SQ 49 ASSERT
 
+:NONAME ( n -- 3n+1 ) 3 * 1+ ; CONSTANT anon-xt
+10 anon-xt EXECUTE 31 ASSERT
+
 : CONST-MAKER CREATE , DOES> @ ;
 1234 CONST-MAKER MYCONST
 MYCONST 1234 ASSERT

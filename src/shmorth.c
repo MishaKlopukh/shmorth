@@ -565,6 +565,13 @@ PRIM(":", p_colon, "( \"name\" -- ) Begin colon definition", 0) {
     c->state = 1;
 }
 
+PRIM(":NONAME", p_noname, "( -- xt ) Begin anonymous colon definition", 0) {
+    word *w = alloc_word(c, NULL, shm_docol, NULL, 0);
+    if (!w) return;
+    PUSH((cell)w);
+    c->state = 1;
+}
+
 PRIM(";", p_semi, "( -- ) End colon definition", F_IMM) {
     if (!c->state) {
         c->err = ERR_COMPILE_ONLY;
